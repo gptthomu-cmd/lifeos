@@ -17,6 +17,7 @@ from app.models import finance as _finance_models  # noqa: F401
 from app.models import identity as _identity_models  # noqa: F401
 from app.models import knowledge as _knowledge_models  # noqa: F401
 from app.models import productivity as _productivity_models  # noqa: F401
+from app.models import second_brain as _second_brain_models  # noqa: F401
 from app.models import system as _system_models  # noqa: F401
 
 config = context.config

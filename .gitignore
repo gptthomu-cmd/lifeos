@@ -16,6 +16,7 @@ venv/
 *.db
 *.sqlite
 *.sqlite3
+backend/storage/
 
 # Node.js / Next.js
 node_modules/

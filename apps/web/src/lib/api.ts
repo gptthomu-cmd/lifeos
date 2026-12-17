@@ -1114,3 +1114,114 @@ export const businessApi = {
     });
   },
 };
+
+export interface ApiKnowledgeDoc {
+  id: string;
+  title: string;
+  filename: string;
+  content_type: string;
+  size_bytes: number;
+  category: string;
+  processing_status: string;
+  error_message: string | null;
+  created_at: string;
+}
+
+export interface ApiKnowledgeCitation {
+  source_type: string;
+  source_id: string;
+  title: string;
+  chunk_index: number | null;
+  excerpt: string;
+}
+
+export interface ApiCourse {
+  id: string;
+  title: string;
+  provider_or_source: string | null;
+  resource_url: string | null;
+  status: string;
+  progress_pct: number;
+  lessons: { id: string; title: string; is_completed: boolean }[];
+}
+
+export interface ApiResearchProject {
+  id: string;
+  title: string;
+  question: string | null;
+  findings: string | null;
+  status: string;
+  sources: { id: string; title: string; url_or_ref: string | null; excerpt: string | null }[];
+}
+
+export const knowledgeApi = {
+  listDocuments(workspaceId: string) {
+    return apiFetch<ApiKnowledgeDoc[]>("/api/v1/knowledge/documents", { workspaceId });
+  },
+  async uploadDocument(workspaceId: string, file: File, title?: string, category = "General") {
+    const fd = new FormData();
+    fd.append("file", file);
+    if (title) fd.append("title", title);
+    fd.append("category", category);
+    return apiFetch<{ id: string; title: string; chunks_count: number; processing_status: string }>(
+      "/api/v1/knowledge/documents/upload",
+      { workspaceId, method: "POST", body: fd }
+    );
+  },
+  ingestText(workspaceId: string, payload: { title: string; filename: string; content: string; category?: string }) {
+    return apiFetch("/api/v1/knowledge/documents/ingest-text", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  archiveDocument(workspaceId: string, id: string) {
+    return apiFetch(`/api/v1/knowledge/documents/${id}`, { workspaceId, method: "DELETE" });
+  },
+  search(workspaceId: string, q: string) {
+    return apiFetch<{ query: string; citations: ApiKnowledgeCitation[] }>(
+      `/api/v1/knowledge/search?q=${encodeURIComponent(q)}`,
+      { workspaceId }
+    );
+  },
+  listCourses(workspaceId: string) {
+    return apiFetch<ApiCourse[]>("/api/v1/knowledge/courses", { workspaceId });
+  },
+  createCourse(workspaceId: string, payload: { title: string; provider_or_source?: string }) {
+    return apiFetch("/api/v1/knowledge/courses", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  addLesson(workspaceId: string, courseId: string, title: string) {
+    return apiFetch(`/api/v1/knowledge/courses/${courseId}/lessons`, {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify({ title }),
+    });
+  },
+  toggleLesson(workspaceId: string, courseId: string, lessonId: string) {
+    return apiFetch(`/api/v1/knowledge/courses/${courseId}/lessons/${lessonId}`, {
+      workspaceId,
+      method: "PATCH",
+    });
+  },
+  listResearch(workspaceId: string) {
+    return apiFetch<ApiResearchProject[]>("/api/v1/knowledge/research", { workspaceId });
+  },
+  createResearch(workspaceId: string, payload: { title: string; question?: string; findings?: string }) {
+    return apiFetch("/api/v1/knowledge/research", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  addResearchSource(workspaceId: string, researchId: string, payload: { title: string; url_or_ref?: string; excerpt?: string }) {
+    return apiFetch(`/api/v1/knowledge/research/${researchId}/sources`, {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+};

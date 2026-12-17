@@ -40,3 +40,7 @@
   - [x] Business Profile, Vendors, Customers, Assets, Properties/Leases & Work Orders
   - [x] Workspace-isolated Business Dashboard & team member role enforcement (`owner`/`admin`/`member`/`viewer`)
   - [x] Automated pytest verification & [STAGE_8_BUSINESS_OS.md](STAGE_8_BUSINESS_OS.md)
+- [x] **Stage 9: Second Brain, Document Pipeline & Learning Hub**
+  - [x] Safe file upload/validation, chunking, and workspace-isolated cited search
+  - [x] Learning courses/lessons & Research Centre briefs + citations
+  - [x] Automated pytest verification & [STAGE_9_SECOND_BRAIN.md](STAGE_9_SECOND_BRAIN.md)
