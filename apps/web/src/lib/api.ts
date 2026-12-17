@@ -1004,3 +1004,113 @@ export const automationsApi = {
     });
   },
 };
+
+export interface ApiBusinessDashboard {
+  workspace_id: string;
+  profile: {
+    id: string;
+    company_name: string;
+    industry: string | null;
+    gstin: string | null;
+    base_currency: string;
+    notes: string | null;
+  } | null;
+  revenue_inr: string;
+  expenses_inr: string;
+  cash_flow_inr: string;
+  active_projects_count: number;
+  pending_tasks_count: number;
+  assets_count: number;
+  total_asset_value_inr: string;
+  open_work_orders_count: number;
+  maintenance_alerts: string[];
+  gst_foundation_note: string;
+}
+
+export interface ApiBusinessAsset {
+  id: string;
+  workspace_id: string;
+  name: string;
+  asset_category: string;
+  ownership: string;
+  estimated_value: string;
+  next_maintenance_date: string | null;
+  location: string | null;
+  status: string;
+}
+
+export interface ApiWorkOrder {
+  id: string;
+  title: string;
+  record_type: string;
+  priority: string;
+  status: string;
+  due_date: string | null;
+  estimated_cost_inr: string;
+}
+
+export const businessApi = {
+  dashboard(workspaceId: string) {
+    return apiFetch<ApiBusinessDashboard>("/api/v1/business/dashboard", { workspaceId });
+  },
+  upsertProfile(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch("/api/v1/business/profile", {
+      workspaceId,
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  },
+  listAssets(workspaceId: string) {
+    return apiFetch<ApiBusinessAsset[]>("/api/v1/business/assets", { workspaceId });
+  },
+  createAsset(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch<ApiBusinessAsset>("/api/v1/business/assets", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  listWorkOrders(workspaceId: string) {
+    return apiFetch<ApiWorkOrder[]>("/api/v1/business/work-orders", { workspaceId });
+  },
+  createWorkOrder(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch<ApiWorkOrder>("/api/v1/business/work-orders", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  updateWorkOrderStatus(workspaceId: string, id: string, status: string) {
+    return apiFetch(`/api/v1/business/work-orders/${id}`, {
+      workspaceId,
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+  },
+  listVendors(workspaceId: string) {
+    return apiFetch<{ id: string; name: string; category: string }[]>(
+      "/api/v1/business/vendors",
+      { workspaceId }
+    );
+  },
+  createVendor(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch("/api/v1/business/vendors", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  listProperties(workspaceId: string) {
+    return apiFetch<{
+      properties: { id: string; name: string; address: string | null; property_type: string; units_count: number }[];
+      leases: { id: string; unit_label: string; tenant_name: string; monthly_rent_inr: string; status: string }[];
+    }>("/api/v1/business/properties", { workspaceId });
+  },
+  createProperty(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch("/api/v1/business/properties", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+};

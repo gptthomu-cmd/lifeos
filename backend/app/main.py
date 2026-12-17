@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.ai import router as ai_router
 from app.api.auth import router as auth_router
 from app.api.automations import router as automations_router
+from app.api.business import router as business_router
 from app.api.calendar import router as calendar_router
 from app.api.dashboard import router as dashboard_router
 from app.api.finance import router as finance_router
@@ -50,6 +51,7 @@ app.include_router(dashboard_router, prefix="/api/v1")
 app.include_router(finance_router, prefix="/api/v1")
 app.include_router(ai_router, prefix="/api/v1")
 app.include_router(automations_router, prefix="/api/v1")
+app.include_router(business_router, prefix="/api/v1")
 
 
 @app.get("/", summary="Root service info")

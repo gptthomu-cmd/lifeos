@@ -36,4 +36,7 @@
 - [x] **Stage 7: Testing, Security & Automation Engine**
   - [x] Automation workflows, execution logs, secured webhooks & idempotency, template library & connector registry
   - [x] Automated pytest verification across Stages 3–7 & [STAGE_7_AUTOMATION.md](STAGE_7_AUTOMATION.md)
-- [ ] **Stage 8: Production Deployment (Vercel + Ubuntu + Tailscale)**
+- [x] **Stage 8: Business Operating System & Team Permissions**
+  - [x] Business Profile, Vendors, Customers, Assets, Properties/Leases & Work Orders
+  - [x] Workspace-isolated Business Dashboard & team member role enforcement (`owner`/`admin`/`member`/`viewer`)
+  - [x] Automated pytest verification & [STAGE_8_BUSINESS_OS.md](STAGE_8_BUSINESS_OS.md)

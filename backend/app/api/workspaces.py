@@ -17,6 +17,7 @@ from app.api.deps import (
 )
 from app.database.session import get_db
 from app.models.identity import Membership, User, Workspace
+from app.schemas.business import InviteMemberRequest
 from app.schemas.workspace import MemberOut, WorkspaceCreate, WorkspaceOut
 
 router = APIRouter(prefix="/workspaces", tags=["workspaces"])
@@ -139,6 +140,71 @@ def list_workspace_members(
         )
         for mem, member_user in rows
     ]
+
+
+@router.post(
+    "/{workspace_id}/members",
+    response_model=MemberOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Add an existing user to a workspace (owner/admin only)",
+)
+def add_workspace_member(
+    workspace_id: uuid.UUID,
+    payload: InviteMemberRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> MemberOut:
+    """Enforce owner/admin role before adding a workspace member."""
+    caller = db.scalar(
+        select(Membership).where(
+            Membership.workspace_id == workspace_id,
+            Membership.user_id == user.id,
+        )
+    )
+    if not caller or caller.role not in {"owner", "admin"}:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only workspace owners or admins can manage team memberships.",
+        )
+
+    target_user = db.scalar(
+        select(User).where(User.email == payload.email.strip().lower())
+    )
+    if not target_user:
+        raise HTTPException(status_code=404, detail="Target user account not found.")
+
+    existing = db.scalar(
+        select(Membership).where(
+            Membership.workspace_id == workspace_id,
+            Membership.user_id == target_user.id,
+        )
+    )
+    if existing:
+        raise HTTPException(status_code=409, detail="User is already a workspace member.")
+
+    mem = Membership(
+        workspace_id=workspace_id, user_id=target_user.id, role=payload.role
+    )
+    db.add(mem)
+    record_audit_log(
+        db,
+        action="workspace.member_add",
+        resource_type="membership",
+        resource_id=str(target_user.id),
+        user_id=user.id,
+        workspace_id=workspace_id,
+        detail=f"Added {target_user.email} as {payload.role}.",
+    )
+    db.commit()
+    db.refresh(mem)
+    return MemberOut(
+        id=mem.id,
+        user_id=target_user.id,
+        email=target_user.email,
+        full_name=target_user.full_name,
+        role=mem.role,
+        created_at=mem.created_at,
+    )
 
 
 @router.get("/current/audit-logs", summary="List recent workspace audit logs")
