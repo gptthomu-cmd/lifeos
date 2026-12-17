@@ -1,0 +1,27 @@
+# THOMU Life OS — Development Progress
+
+- [x] **Stage 1: Foundation**
+  - [x] Inspect development environment and workspace
+  - [x] Initialize Git repository (`main` branch)
+  - [x] Create initial monorepo structure (`apps/web`, `backend`, `docs`)
+  - [x] Build minimal FastAPI backend with `/api/v1/health`
+  - [x] Build minimal Next.js + TypeScript + Tailwind frontend
+  - [x] Start both apps and verify frontend-to-backend connectivity
+  - [x] Document installation and architecture
+- [ ] **Stage 2: Design System & Navigation Shell**
+  - [ ] Full dark theme tokens & typography
+  - [ ] Responsive collapsible sidebar & mobile navigation
+  - [ ] Personalized home dashboard layout (Overview)
+- [ ] **Stage 3: Database, Auth & Workspace Isolation**
+  - [ ] Configure PostgreSQL + Alembic migrations
+  - [ ] Identity tables (`users`, `sessions`, `workspaces`, `memberships`)
+  - [ ] Secure authentication & workspace-level access control
+- [ ] **Stage 4: Core Productivity & Knowledge Modules**
+  - [ ] Tasks, Goals, Habits, Calendar, Notes, Projects
+- [ ] **Stage 5: Personal Finance Foundation**
+  - [ ] Accounts, Transactions, Categories, Budgets, Savings Goals (INR `₹`, exact decimals)
+- [ ] **Stage 6: Local AI Gateway & Basic Assistant**
+  - [ ] Connect Ollama (`qwen` model family)
+  - [ ] Provider-independent AI gateway & approval-gated task creation
+- [ ] **Stage 7: Testing, Security & Backups**
+- [ ] **Stage 8: Production Deployment (Vercel + Ubuntu + Tailscale)**
