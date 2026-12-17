@@ -25,8 +25,10 @@
   - [x] Versioned `/api/v1` REST endpoints with workspace authorization & cross-module links
   - [x] Live Dashboard summary & deduplicated in-app notifications
   - [x] Automated pytest verification & Stage 4 documentation
-- [ ] **Stage 5: Personal Finance Foundation**
-  - [ ] Accounts, Transactions, Categories, Budgets, Savings Goals (INR `₹`, exact decimals)
+- [x] **Stage 5: Personal Finance Foundation**
+  - [x] Accounts, Transactions (with CSV Preview/Confirm & Reversals), Budgets, Savings Goals, Wealth Overview (INR `₹`, exact `Decimal`)
+  - [x] AI CFO read-only insights foundation & strict Personal/Business ledger isolation
+  - [x] Automated pytest verification & [STAGE_5_FINANCE.md](STAGE_5_FINANCE.md)
 - [ ] **Stage 6: Local AI Gateway & Basic Assistant**
   - [ ] Connect Ollama (`qwen` model family)
   - [ ] Provider-independent AI gateway & approval-gated task creation

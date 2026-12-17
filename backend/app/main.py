@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.auth import router as auth_router
 from app.api.calendar import router as calendar_router
 from app.api.dashboard import router as dashboard_router
+from app.api.finance import router as finance_router
 from app.api.goals import router as goals_router
 from app.api.habits import router as habits_router
 from app.api.health import router as health_router
@@ -44,6 +45,7 @@ app.include_router(notes_router, prefix="/api/v1")
 app.include_router(journal_router, prefix="/api/v1")
 app.include_router(projects_router, prefix="/api/v1")
 app.include_router(dashboard_router, prefix="/api/v1")
+app.include_router(finance_router, prefix="/api/v1")
 
 
 @app.get("/", summary="Root service info")

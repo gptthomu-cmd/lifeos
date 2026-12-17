@@ -208,6 +208,140 @@ export interface ApiNotification {
   created_at: string;
 }
 
+export interface ApiFinanceAccount {
+  id: string;
+  workspace_id: string;
+  name: string;
+  account_type: string;
+  institution: string | null;
+  currency: string;
+  opening_balance: string;
+  current_balance: string;
+  status: string;
+  created_at: string;
+}
+
+export interface ApiFinanceTransaction {
+  id: string;
+  workspace_id: string;
+  account_id: string;
+  transfer_account_id: string | null;
+  transaction_type: string;
+  amount: string;
+  currency: string;
+  tx_date: string;
+  category: string;
+  subcategory: string | null;
+  description: string;
+  merchant: string | null;
+  notes: string | null;
+  tags: string[];
+  is_reversed: boolean;
+  duplicate_warning: string | null;
+  created_at: string;
+}
+
+export interface ApiBudget {
+  id: string;
+  workspace_id: string;
+  name: string;
+  period_type: string;
+  category: string;
+  limit_amount: string;
+  spent_amount: string;
+  remaining_amount: string;
+  utilization_pct: number;
+  alert_triggered: boolean;
+  start_date: string;
+  end_date: string;
+  alert_threshold_pct: number;
+  is_active: boolean;
+}
+
+export interface ApiSavingsGoal {
+  id: string;
+  workspace_id: string;
+  name: string;
+  goal_type: string;
+  target_amount: string;
+  current_amount: string;
+  progress_pct: number;
+  deadline: string | null;
+  notes: string | null;
+}
+
+export interface ApiFinanceSummary {
+  workspace_id: string;
+  workspace_type: string;
+  currency: string;
+  total_balance: string;
+  monthly_income: string;
+  monthly_expenses: string;
+  net_cash_flow: string;
+  monthly_savings: string;
+  savings_rate_pct: number;
+  budget_utilization_pct: number;
+  emergency_fund_progress_pct: number;
+  accounts_count: number;
+  budgets_count: number;
+  savings_goals_count: number;
+  category_breakdown: { category: string; amount: number }[];
+  monthly_trend: { month: string; income: number; expenses: number }[];
+  recent_transactions: ApiFinanceTransaction[];
+}
+
+export interface ApiWealthSummary {
+  workspace_id: string;
+  total_account_cash: string;
+  total_assets: string;
+  total_liabilities: string;
+  net_worth: string;
+  valuation_disclaimer: string;
+  assets: {
+    id: string;
+    name: string;
+    asset_class: string;
+    valuation_source: string;
+    current_value: string;
+    as_of_date: string;
+  }[];
+  liabilities: {
+    id: string;
+    name: string;
+    liability_type: string;
+    balance_owed: string;
+    interest_rate: string;
+    as_of_date: string;
+  }[];
+}
+
+export interface ApiAiCfoInsights {
+  workspace_id: string;
+  savings_rate_pct: number;
+  top_spending_category: string | null;
+  budget_alerts: string[];
+  unusual_transactions: string[];
+  suggestions: string[];
+  disclaimer: string;
+}
+
+export interface CsvPreviewResponse {
+  valid_count: number;
+  error_count: number;
+  duplicate_count: number;
+  rows: {
+    row_number: number;
+    tx_date: string | null;
+    transaction_type: string;
+    amount: string | null;
+    category: string;
+    description: string;
+    merchant: string | null;
+    is_duplicate: boolean;
+    error: string | null;
+  }[];
+}
+
 export interface DashboardSummary {
   workspace_id: string;
   today_date: string;
@@ -518,6 +652,112 @@ export const notificationsApi = {
     return apiFetch<ApiNotification>(`/api/v1/notifications/${id}/read`, {
       workspaceId,
       method: "POST",
+    });
+  },
+};
+
+export const financeApi = {
+  summary(workspaceId: string) {
+    return apiFetch<ApiFinanceSummary>("/api/v1/finance/summary", { workspaceId });
+  },
+  aiCfoInsights(workspaceId: string) {
+    return apiFetch<ApiAiCfoInsights>("/api/v1/finance/ai-cfo/insights", {
+      workspaceId,
+    });
+  },
+  listAccounts(workspaceId: string) {
+    return apiFetch<ApiFinanceAccount[]>("/api/v1/finance/accounts", { workspaceId });
+  },
+  createAccount(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch<ApiFinanceAccount>("/api/v1/finance/accounts", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  listTransactions(workspaceId: string, params = "") {
+    return apiFetch<ApiFinanceTransaction[]>(
+      `/api/v1/finance/transactions${params ? `?${params}` : ""}`,
+      { workspaceId }
+    );
+  },
+  createTransaction(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch<ApiFinanceTransaction>("/api/v1/finance/transactions", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  reverseTransaction(workspaceId: string, id: string) {
+    return apiFetch<ApiFinanceTransaction>(
+      `/api/v1/finance/transactions/${id}/reverse`,
+      { workspaceId, method: "POST" }
+    );
+  },
+  previewCsv(workspaceId: string, payload: { account_id: string; csv_text: string }) {
+    return apiFetch<CsvPreviewResponse>(
+      "/api/v1/finance/transactions/import-preview",
+      { workspaceId, method: "POST", body: JSON.stringify(payload) }
+    );
+  },
+  confirmCsv(
+    workspaceId: string,
+    payload: { account_id: string; rows: CsvPreviewResponse["rows"] }
+  ) {
+    return apiFetch<ApiFinanceTransaction[]>(
+      "/api/v1/finance/transactions/import-confirm",
+      { workspaceId, method: "POST", body: JSON.stringify(payload) }
+    );
+  },
+  listBudgets(workspaceId: string) {
+    return apiFetch<ApiBudget[]>("/api/v1/finance/budgets", { workspaceId });
+  },
+  createBudget(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch<ApiBudget>("/api/v1/finance/budgets", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  listSavingsGoals(workspaceId: string) {
+    return apiFetch<ApiSavingsGoal[]>("/api/v1/finance/savings-goals", {
+      workspaceId,
+    });
+  },
+  createSavingsGoal(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch<ApiSavingsGoal>("/api/v1/finance/savings-goals", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  contributeSavings(
+    workspaceId: string,
+    goalId: string,
+    payload: Record<string, unknown>
+  ) {
+    return apiFetch<ApiSavingsGoal>(
+      `/api/v1/finance/savings-goals/${goalId}/contributions`,
+      { workspaceId, method: "POST", body: JSON.stringify(payload) }
+    );
+  },
+  wealthSummary(workspaceId: string) {
+    return apiFetch<ApiWealthSummary>("/api/v1/finance/wealth/summary", {
+      workspaceId,
+    });
+  },
+  createWealthAsset(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch("/api/v1/finance/wealth/assets", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  createWealthLiability(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch("/api/v1/finance/wealth/liabilities", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
     });
   },
 };
