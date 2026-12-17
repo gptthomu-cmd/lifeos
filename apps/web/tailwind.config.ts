@@ -10,25 +10,37 @@ const config: Config = {
     extend: {
       colors: {
         bg: {
-          primary: "#0D0F12",
-          secondary: "#15191E",
-          card: "#1B2027",
+          primary: "var(--bg-primary)",
+          secondary: "var(--bg-secondary)",
+          card: "var(--bg-card)",
+          elevated: "var(--bg-elevated)",
         },
         accent: {
-          cyan: "#22D3EE",
-          teal: "#14B8A6",
-          gold: "#D6B56D",
+          cyan: "var(--accent-cyan)",
+          teal: "var(--accent-teal)",
+          gold: "var(--accent-gold)",
         },
         text: {
-          primary: "#F4F7FA",
-          secondary: "#9AA6B2",
+          primary: "var(--text-primary)",
+          secondary: "var(--text-secondary)",
+          muted: "var(--text-muted)",
         },
         border: {
-          subtle: "#29313A",
+          subtle: "var(--border-subtle)",
+        },
+        status: {
+          success: "var(--status-success)",
+          warning: "var(--status-warning)",
+          danger: "var(--status-danger)",
         },
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+      },
+      boxShadow: {
+        panel: "0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(41, 49, 58, 0.6)",
+        glowCyan: "0 0 24px rgba(34, 211, 238, 0.08)",
+        glowGold: "0 0 20px rgba(214, 181, 109, 0.08)",
       },
     },
   },

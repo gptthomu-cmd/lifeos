@@ -6,8 +6,10 @@ AI-powered Personal + Business Operating System built as a modular monolith with
 
 ## Current Status
 
-- **Active Stage:** Stage 1 — Foundation (Environment, Repository, Minimal Frontend + Backend, Connectivity Check)
-- See [docs/PROGRESS.md](docs/PROGRESS.md) for the stage-by-stage checklist.
+- **Active Stage:** Stage 2 — Design System, Responsive Sidebar, Navigation & Command Centre Dashboard (`v0.2.0`)
+- See [docs/STAGE_2.md](docs/STAGE_2.md) for Stage 2 implementation details.
+- See [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) and [docs/COMPONENTS.md](docs/COMPONENTS.md) for UI tokens and reusable components.
+- See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/ROADMAP.md](docs/ROADMAP.md) for the stage-by-stage checklist.
 - See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for architecture and system design notes.
 
 ## Prerequisites (Stage 1)

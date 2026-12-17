@@ -8,10 +8,13 @@
   - [x] Build minimal Next.js + TypeScript + Tailwind frontend
   - [x] Start both apps and verify frontend-to-backend connectivity
   - [x] Document installation and architecture
-- [ ] **Stage 2: Design System & Navigation Shell**
-  - [ ] Full dark theme tokens & typography
-  - [ ] Responsive collapsible sidebar & mobile navigation
-  - [ ] Personalized home dashboard layout (Overview)
+- [x] **Stage 2: Design System & Navigation Shell**
+  - [x] Full dark theme tokens & typography (`#0D0F12`, `#15191E`, `#1B2027`, `#22D3EE`, `#14B8A6`, `#D6B56D`)
+  - [x] Responsive collapsible sidebar & mobile navigation drawer
+  - [x] Sticky header with global search (`Ctrl+K`), quick create, notifications, workspace switcher & profile menu
+  - [x] Personalized Command Centre dashboard & interactive prototype panels
+  - [x] All 34 navigation routes & tailored planned-module pages
+  - [x] Stage 2 documentation (`STAGE_2.md`, `DESIGN_SYSTEM.md`, `COMPONENTS.md`, `ROADMAP.md`)
 - [ ] **Stage 3: Database, Auth & Workspace Isolation**
   - [ ] Configure PostgreSQL + Alembic migrations
   - [ ] Identity tables (`users`, `sessions`, `workspaces`, `memberships`)

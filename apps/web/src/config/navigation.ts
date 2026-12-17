@@ -1,0 +1,586 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  Activity,
+  Archive,
+  BookOpen,
+  Bot,
+  Boxes,
+  Brain,
+  Briefcase,
+  Building2,
+  CalendarDays,
+  CheckSquare,
+  Compass,
+  Cpu,
+  FileText,
+  Flame,
+  FolderKanban,
+  Gauge,
+  GraduationCap,
+  HeartPulse,
+  Landmark,
+  Layers,
+  LayoutDashboard,
+  LineChart,
+  NotebookPen,
+  PiggyBank,
+  Plug,
+  ReceiptIndianRupee,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  Target,
+  TrendingUp,
+  Wallet,
+  Workflow,
+} from "lucide-react";
+
+export type ModuleMaturity = "active" | "prototype" | "planned";
+export type WorkspaceScope = "shared" | "personal" | "business";
+
+export interface NavItemConfig {
+  id: string;
+  label: string;
+  href: string;
+  group: string;
+  icon: LucideIcon;
+  maturity: ModuleMaturity;
+  targetStage: string;
+  workspaceScope: WorkspaceScope;
+  description: string;
+  plannedCapabilities?: string[];
+}
+
+export interface NavGroupConfig {
+  id: string;
+  label: string;
+  items: NavItemConfig[];
+}
+
+export const NAV_GROUPS: NavGroupConfig[] = [
+  {
+    id: "overview",
+    label: "OVERVIEW",
+    items: [
+      {
+        id: "dashboard",
+        label: "Dashboard",
+        href: "/",
+        group: "Overview",
+        icon: LayoutDashboard,
+        maturity: "active",
+        targetStage: "Stage 2",
+        workspaceScope: "shared",
+        description:
+          "Unified command centre bringing together daily priorities, goals, projects, habits, finances, knowledge, and AI entry points.",
+      },
+      {
+        id: "my-day",
+        label: "My Day",
+        href: "/my-day",
+        group: "Overview",
+        icon: Sun,
+        maturity: "prototype",
+        targetStage: "Stage 4",
+        workspaceScope: "shared",
+        description:
+          "Focused daily execution view with today's priorities, scheduled blocks, and quick task completion.",
+      },
+      {
+        id: "calendar",
+        label: "Calendar",
+        href: "/calendar",
+        group: "Overview",
+        icon: CalendarDays,
+        maturity: "prototype",
+        targetStage: "Stage 4",
+        workspaceScope: "shared",
+        description:
+          "Monthly, weekly, and daily agenda foundation with time-blocking slots and task deadline alignment.",
+      },
+    ],
+  },
+  {
+    id: "personal",
+    label: "PERSONAL",
+    items: [
+      {
+        id: "tasks",
+        label: "Tasks",
+        href: "/tasks",
+        group: "Personal",
+        icon: CheckSquare,
+        maturity: "prototype",
+        targetStage: "Stage 4",
+        workspaceScope: "shared",
+        description:
+          "Task manager with priority levels, due dates, status tracking, and list/board organization.",
+      },
+      {
+        id: "goals",
+        label: "Goals",
+        href: "/goals",
+        group: "Personal",
+        icon: Target,
+        maturity: "prototype",
+        targetStage: "Stage 4",
+        workspaceScope: "shared",
+        description:
+          "Short-, medium-, and long-term goals with milestone tracking and progress indicators.",
+      },
+      {
+        id: "habits",
+        label: "Habits",
+        href: "/habits",
+        group: "Personal",
+        icon: Flame,
+        maturity: "prototype",
+        targetStage: "Stage 4",
+        workspaceScope: "personal",
+        description:
+          "Daily and weekly habit tracking designed to record honest completion history and streaks.",
+      },
+      {
+        id: "journal",
+        label: "Journal",
+        href: "/journal",
+        group: "Personal",
+        icon: NotebookPen,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "personal",
+        description: "Private daily reflection, gratitude logs, and structured end-of-day reviews.",
+        plannedCapabilities: [
+          "Guided morning & evening prompts",
+          "Mood and energy check-ins",
+          "Private encrypted workspace storage",
+        ],
+      },
+      {
+        id: "wellness",
+        label: "Wellness",
+        href: "/wellness",
+        group: "Personal",
+        icon: HeartPulse,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "personal",
+        description: "Sleep, exercise, focus energy, and sustainable personal health routines.",
+        plannedCapabilities: [
+          "Sleep & recovery logs",
+          "Workout & movement consistency",
+          "Focus load balancing",
+        ],
+      },
+    ],
+  },
+  {
+    id: "finance",
+    label: "FINANCE",
+    items: [
+      {
+        id: "finance-dashboard",
+        label: "Financial Dashboard",
+        href: "/finance",
+        group: "Finance",
+        icon: Wallet,
+        maturity: "prototype",
+        targetStage: "Stage 5",
+        workspaceScope: "shared",
+        description:
+          "INR (₹) financial overview with strict personal and business workspace separation.",
+      },
+      {
+        id: "transactions",
+        label: "Transactions",
+        href: "/finance/transactions",
+        group: "Finance",
+        icon: ReceiptIndianRupee,
+        maturity: "prototype",
+        targetStage: "Stage 5",
+        workspaceScope: "shared",
+        description:
+          "Income and expense ledger using exact decimal calculations in Stage 5.",
+      },
+      {
+        id: "budgets",
+        label: "Budgets",
+        href: "/finance/budgets",
+        group: "Finance",
+        icon: Gauge,
+        maturity: "prototype",
+        targetStage: "Stage 5",
+        workspaceScope: "shared",
+        description: "Monthly category limits, utilization progress, and overspend alerts.",
+      },
+      {
+        id: "accounts",
+        label: "Accounts",
+        href: "/finance/accounts",
+        group: "Finance",
+        icon: Landmark,
+        maturity: "planned",
+        targetStage: "Stage 5",
+        workspaceScope: "shared",
+        description:
+          "Manual account balances for bank accounts, cash, wallets, and business ledgers without external bank scraping.",
+        plannedCapabilities: [
+          "Checking, savings & cash account tracking",
+          "Separate Personal vs Business account ledgers",
+          "Exact numeric decimal precision in INR (₹)",
+        ],
+      },
+      {
+        id: "savings-goals",
+        label: "Savings Goals",
+        href: "/finance/savings",
+        group: "Finance",
+        icon: PiggyBank,
+        maturity: "planned",
+        targetStage: "Stage 5",
+        workspaceScope: "shared",
+        description: "Emergency fund, reserve targets, and milestone-linked capital allocation.",
+        plannedCapabilities: [
+          "Target amount & deadline tracking",
+          "Contribution history",
+          "Runway & reserve coverage metrics",
+        ],
+      },
+      {
+        id: "wealth-overview",
+        label: "Wealth Overview",
+        href: "/finance/wealth",
+        group: "Finance",
+        icon: TrendingUp,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "shared",
+        description: "Net worth tracking, investment portfolio allocation, and long-term compounding.",
+        plannedCapabilities: [
+          "Net worth timeline (Assets vs Liabilities)",
+          "Equity, mutual fund & fixed-income tracking",
+          "AI CFO scenario reviews",
+        ],
+      },
+    ],
+  },
+  {
+    id: "work-business",
+    label: "WORK & BUSINESS",
+    items: [
+      {
+        id: "projects",
+        label: "Projects",
+        href: "/projects",
+        group: "Work & Business",
+        icon: FolderKanban,
+        maturity: "prototype",
+        targetStage: "Stage 4",
+        workspaceScope: "shared",
+        description:
+          "Project portfolio with status, priority, milestones, deadlines, and task associations.",
+      },
+      {
+        id: "business-dashboard",
+        label: "Business Dashboard",
+        href: "/business",
+        group: "Work & Business",
+        icon: Briefcase,
+        maturity: "prototype",
+        targetStage: "Stage 4+",
+        workspaceScope: "business",
+        description:
+          "Dedicated Business Workspace command view kept isolated from personal records.",
+      },
+      {
+        id: "workspaces",
+        label: "Workspaces",
+        href: "/workspaces",
+        group: "Work & Business",
+        icon: Building2,
+        maturity: "prototype",
+        targetStage: "Stage 3",
+        workspaceScope: "shared",
+        description:
+          "Personal and Business workspace management with database-enforced isolation coming in Stage 3.",
+      },
+      {
+        id: "operations",
+        label: "Operations",
+        href: "/operations",
+        group: "Work & Business",
+        icon: Layers,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "business",
+        description: "Standard operating procedures, recurring workflows, and business execution KPIs.",
+        plannedCapabilities: [
+          "SOP checklists & recurring runbooks",
+          "Vendor & client deliverable tracking",
+          "Operational bottleneck alerts",
+        ],
+      },
+      {
+        id: "assets",
+        label: "Assets",
+        href: "/assets",
+        group: "Work & Business",
+        icon: Boxes,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "shared",
+        description: "Hardware, equipment, domains, licenses, and digital property inventory.",
+        plannedCapabilities: [
+          "Purchase records, warranties & renewal dates",
+          "Personal vs Business asset ownership",
+          "Depreciation & replacement planning",
+        ],
+      },
+      {
+        id: "content-studio",
+        label: "Content Studio",
+        href: "/content-studio",
+        group: "Work & Business",
+        icon: Sparkles,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "business",
+        description: "Content pipeline for articles, scripts, product launches, and publishing calendars.",
+        plannedCapabilities: [
+          "Idea-to-publish editorial workflow",
+          "AI-assisted outlining with local models",
+          "Channel distribution tracker",
+        ],
+      },
+    ],
+  },
+  {
+    id: "knowledge",
+    label: "KNOWLEDGE",
+    items: [
+      {
+        id: "second-brain",
+        label: "Second Brain",
+        href: "/second-brain",
+        group: "Knowledge",
+        icon: Brain,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "shared",
+        description: "Connected knowledge graph linking notes, projects, goals, and decisions.",
+        plannedCapabilities: [
+          "Bi-directional note linking",
+          "Local semantic retrieval via embeddings",
+          "Decision logs & mental models",
+        ],
+      },
+      {
+        id: "notes",
+        label: "Notes",
+        href: "/notes",
+        group: "Knowledge",
+        icon: FileText,
+        maturity: "prototype",
+        targetStage: "Stage 4",
+        workspaceScope: "shared",
+        description:
+          "Markdown-ready note capture with categories, tags, and project/goal links.",
+      },
+      {
+        id: "documents",
+        label: "Documents",
+        href: "/documents",
+        group: "Knowledge",
+        icon: Archive,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "shared",
+        description: "Structured document library with safe file storage and workspace permissions.",
+        plannedCapabilities: [
+          "Validated uploads & metadata indexing",
+          "Contracts, invoices & reference manuals",
+          "Workspace-scoped access control",
+        ],
+      },
+      {
+        id: "learning",
+        label: "Learning",
+        href: "/learning",
+        group: "Knowledge",
+        icon: GraduationCap,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "shared",
+        description: "Active courses, books, skill tracks, and structured study milestones.",
+        plannedCapabilities: [
+          "Course & reading progress",
+          "Key takeaways linked to Second Brain",
+          "Practice & retention cadence",
+        ],
+      },
+      {
+        id: "research",
+        label: "Research",
+        href: "/research",
+        group: "Knowledge",
+        icon: BookOpen,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "shared",
+        description: "Deep research briefs, source comparisons, and strategic investigations.",
+        plannedCapabilities: [
+          "Structured source citations",
+          "AI synthesis & comparison matrices",
+          "Exportable decision briefs",
+        ],
+      },
+    ],
+  },
+  {
+    id: "intelligence",
+    label: "INTELLIGENCE",
+    items: [
+      {
+        id: "ai-assistant",
+        label: "AI Assistant",
+        href: "/ai-assistant",
+        group: "Intelligence",
+        icon: Bot,
+        maturity: "prototype",
+        targetStage: "Stage 6",
+        workspaceScope: "shared",
+        description:
+          "Local-first AI assistant UI preview. Ollama + Qwen gateway and approval-gated actions arrive in Stage 6.",
+      },
+      {
+        id: "ai-agents",
+        label: "AI Agents",
+        href: "/ai-agents",
+        group: "Intelligence",
+        icon: Cpu,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "shared",
+        description: "Specialized domain agents (Planner, Finance Analyst, Research Assistant) with explicit tool approval.",
+        plannedCapabilities: [
+          "Scoped tool permissions per agent",
+          "Execution logs & audit trail",
+          "Human-in-the-loop approval queue",
+        ],
+      },
+      {
+        id: "automations",
+        label: "Automations",
+        href: "/automations",
+        group: "Intelligence",
+        icon: Workflow,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "shared",
+        description: "Self-hosted n8n workflows connecting schedules, reminders, and summaries.",
+        plannedCapabilities: [
+          "Webhook & cron workflow triggers",
+          "Daily morning briefing automation",
+          "Signed service-to-service API tokens",
+        ],
+      },
+      {
+        id: "analytics",
+        label: "Analytics",
+        href: "/analytics",
+        group: "Intelligence",
+        icon: LineChart,
+        maturity: "planned",
+        targetStage: "Stage 7",
+        workspaceScope: "shared",
+        description: "Cross-module productivity, habit consistency, and financial telemetry.",
+        plannedCapabilities: [
+          "Weekly & monthly execution trends",
+          "Goal velocity vs target timelines",
+          "Zero fabricated statistics — backed strictly by DB records",
+        ],
+      },
+      {
+        id: "future-simulator",
+        label: "Future Simulator",
+        href: "/future-simulator",
+        group: "Intelligence",
+        icon: Compass,
+        maturity: "planned",
+        targetStage: "Future Stage",
+        workspaceScope: "shared",
+        description: "What-if modeling for savings runway, project capacity, and long-term milestones.",
+        plannedCapabilities: [
+          "Cashflow & savings runway projections",
+          "Workload capacity stress-testing",
+          "Goal timeline trade-off comparisons",
+        ],
+      },
+    ],
+  },
+  {
+    id: "system",
+    label: "SYSTEM",
+    items: [
+      {
+        id: "integrations",
+        label: "Integrations",
+        href: "/integrations",
+        group: "System",
+        icon: Plug,
+        maturity: "active",
+        targetStage: "Stage 1+",
+        workspaceScope: "shared",
+        description:
+          "Live Stage 1 FastAPI backend connectivity diagnostics plus upcoming Ollama, PostgreSQL, and n8n status.",
+      },
+      {
+        id: "security",
+        label: "Security Centre",
+        href: "/security",
+        group: "System",
+        icon: ShieldCheck,
+        maturity: "active",
+        targetStage: "Stage 3+",
+        workspaceScope: "shared",
+        description:
+          "Privacy posture, workspace isolation safeguards, audit log readiness, and secret hygiene.",
+      },
+      {
+        id: "backups",
+        label: "Backup & Restore",
+        href: "/backups",
+        group: "System",
+        icon: Activity,
+        maturity: "planned",
+        targetStage: "Stage 7",
+        workspaceScope: "shared",
+        description: "Automated PostgreSQL snapshot verification and encrypted recovery workflows.",
+        plannedCapabilities: [
+          "Scheduled pg_dump verification",
+          "Restore drill status checks",
+          "Off-machine Tailscale/Ubuntu sync",
+        ],
+      },
+      {
+        id: "settings",
+        label: "Settings",
+        href: "/settings",
+        group: "System",
+        icon: Settings,
+        maturity: "active",
+        targetStage: "Stage 2+",
+        workspaceScope: "shared",
+        description:
+          "Interface preferences, workspace defaults, and live API endpoint diagnostics.",
+      },
+    ],
+  },
+];
+
+export const ALL_NAV_ITEMS: NavItemConfig[] = NAV_GROUPS.flatMap((group) => group.items);
+
+export function findNavItemByPath(pathname: string): NavItemConfig | undefined {
+  return ALL_NAV_ITEMS.find((item) => item.href === pathname);
+}

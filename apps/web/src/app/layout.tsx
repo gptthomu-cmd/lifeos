@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { AppStateProvider } from "@/components/providers/app-state-provider";
+import { AppShell } from "@/components/layout/app-shell";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -20,7 +22,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body className="min-h-screen bg-bg-primary font-sans text-text-primary antialiased">
-        {children}
+        <AppStateProvider>
+          <AppShell>{children}</AppShell>
+        </AppStateProvider>
       </body>
     </html>
   );
