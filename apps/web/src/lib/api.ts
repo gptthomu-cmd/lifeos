@@ -1225,3 +1225,217 @@ export const knowledgeApi = {
     });
   },
 };
+
+export interface ApiAnalyticsSummary {
+  workspace_id: string;
+  generated_on: string;
+  week_start: string;
+  productivity: {
+    total_tasks: number;
+    open_tasks: number;
+    completed_tasks: number;
+    overdue_tasks: number;
+    completion_rate_pct: number;
+    active_goals: number;
+    avg_goal_progress_pct: number;
+    active_projects: number;
+    habits_count: number;
+    habit_checkins_7d: number;
+  };
+  finance: {
+    total_balance_inr: string;
+    monthly_income_inr: string;
+    monthly_expenses_inr: string;
+    monthly_cashflow_inr: string;
+    savings_rate_pct: number;
+    savings_target_inr: string;
+    savings_current_inr: string;
+  };
+  knowledge: {
+    notes_count: number;
+    documents_count: number;
+    courses_count: number;
+    avg_learning_progress_pct: number;
+    research_projects_count: number;
+  };
+  operations_and_ai: {
+    active_workflows: number;
+    automation_executions: number;
+    ai_tool_runs: number;
+    tracked_assets: number;
+    open_work_orders: number;
+  };
+  data_coverage: {
+    has_sufficient_data: boolean;
+    warnings: string[];
+  };
+}
+
+export interface ApiReviewReport {
+  id: string;
+  workspace_id: string;
+  period_type: string;
+  period_start: string;
+  period_end: string;
+  title: string;
+  summary_markdown: string;
+  metrics: Record<string, unknown>;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ApiLifeTwin {
+  id: string;
+  workspace_id: string;
+  weekly_focus_hours: string;
+  monthly_income_target: string;
+  monthly_savings_target: string;
+  active_priorities_note: string | null;
+  time_commitments_note: string | null;
+  learning_plan_note: string | null;
+  assumptions: Record<string, unknown>;
+  observed_context: {
+    open_tasks: number;
+    active_goals: number;
+    active_projects: number;
+    monthly_cashflow_inr: string;
+  };
+  updated_at: string;
+}
+
+export interface ApiScenario {
+  id: string | null;
+  workspace_id: string;
+  name: string;
+  scenario_type: string;
+  horizon_months: number;
+  assumptions: Record<string, unknown>;
+  results: {
+    formula_summary: string;
+    monthly_net: { best_case_inr: string; base_case_inr: string; downside_inr: string };
+    horizon_end_balance: { best_case_inr: string; base_case_inr: string; downside_inr: string };
+    base_target_reached_month: number | null;
+    monthly_series: Array<{
+      month: number;
+      best_case_inr: string;
+      base_case_inr: string;
+      downside_inr: string;
+    }>;
+    limitations: string[];
+  };
+  created_at: string | null;
+}
+
+export interface ApiCommandResponse {
+  intent: string;
+  selected_agent: string;
+  permission_tier: string;
+  approval_required: boolean;
+  answer_markdown: string;
+  citations: Array<{ source_type: string; id?: string; label: string; detail?: string; excerpt?: string }>;
+  audit_logged: boolean;
+}
+
+export interface ApiCreatorContent {
+  id: string;
+  workspace_id: string;
+  title: string;
+  platform: string;
+  content_type: string;
+  status: string;
+  scheduled_for: string | null;
+  body_markdown: string;
+  tags: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ApiSystemHealth {
+  api: { status: string; version: string };
+  database: { status: string; engine: string; detail: string };
+  local_ai: { provider: string; status: string; models_detected: string[]; agents_registered: number };
+  automation: { n8n_status: string };
+  storage: { workspace_files: number; workspace_bytes: number };
+  integrations_count: number;
+  backup: { recommended_schedule: string; export_available: boolean; encryption_note: string };
+}
+
+export const intelligenceApi = {
+  analytics(workspaceId: string) {
+    return apiFetch<ApiAnalyticsSummary>("/api/v1/intelligence/analytics", { workspaceId });
+  },
+  listReviews(workspaceId: string) {
+    return apiFetch<ApiReviewReport[]>("/api/v1/intelligence/reviews", { workspaceId });
+  },
+  generateReview(workspaceId: string, period_type: "weekly" | "monthly") {
+    return apiFetch<ApiReviewReport>("/api/v1/intelligence/reviews/generate", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify({ period_type, save_draft: true }),
+    });
+  },
+  updateReview(workspaceId: string, id: string, payload: { title?: string; summary_markdown?: string; status?: "draft" | "saved" }) {
+    return apiFetch<ApiReviewReport>(`/api/v1/intelligence/reviews/${id}`, {
+      workspaceId,
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+  getLifeTwin(workspaceId: string) {
+    return apiFetch<ApiLifeTwin>("/api/v1/intelligence/life-twin", { workspaceId });
+  },
+  updateLifeTwin(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch<ApiLifeTwin>("/api/v1/intelligence/life-twin", {
+      workspaceId,
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  },
+  listScenarios(workspaceId: string) {
+    return apiFetch<ApiScenario[]>("/api/v1/intelligence/scenarios", { workspaceId });
+  },
+  runSimulator(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch<ApiScenario>("/api/v1/intelligence/simulator/run", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  command(workspaceId: string, prompt: string) {
+    return apiFetch<ApiCommandResponse>("/api/v1/intelligence/command", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify({ prompt }),
+    });
+  },
+  listCreatorContent(workspaceId: string) {
+    return apiFetch<ApiCreatorContent[]>("/api/v1/intelligence/creator-content", { workspaceId });
+  },
+  createCreatorContent(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch<ApiCreatorContent>("/api/v1/intelligence/creator-content", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  updateCreatorContent(workspaceId: string, id: string, payload: Record<string, unknown>) {
+    return apiFetch<ApiCreatorContent>(`/api/v1/intelligence/creator-content/${id}`, {
+      workspaceId,
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+  deleteCreatorContent(workspaceId: string, id: string) {
+    return apiFetch<{ status: string }>(`/api/v1/intelligence/creator-content/${id}`, {
+      workspaceId,
+      method: "DELETE",
+    });
+  },
+  systemHealth(workspaceId: string) {
+    return apiFetch<ApiSystemHealth>("/api/v1/intelligence/system-health", { workspaceId });
+  },
+  backupExportUrl() {
+    return "/api/v1/intelligence/backup-export";
+  },
+};

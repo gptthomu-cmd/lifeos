@@ -13,6 +13,7 @@ from app.api.finance import router as finance_router
 from app.api.goals import router as goals_router
 from app.api.habits import router as habits_router
 from app.api.health import router as health_router
+from app.api.intelligence import router as intelligence_router
 from app.api.knowledge import router as knowledge_router
 from app.api.notes import journal_router, notes_router
 from app.api.notifications import router as notifications_router
@@ -54,6 +55,7 @@ app.include_router(ai_router, prefix="/api/v1")
 app.include_router(automations_router, prefix="/api/v1")
 app.include_router(business_router, prefix="/api/v1")
 app.include_router(knowledge_router, prefix="/api/v1")
+app.include_router(intelligence_router, prefix="/api/v1")
 
 
 @app.get("/", summary="Root service info")

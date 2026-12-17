@@ -1,80 +1,48 @@
-# THOMU Life OS
+# THOMU Life OS (`v1.0`)
 
 **YOUR LIFE. YOUR SYSTEM. YOUR FUTURE.**
 
-AI-powered Personal + Business Operating System built as a modular monolith with a Next.js frontend and a FastAPI backend.
+AI-powered Personal + Business Operating System built as a clean modular monolith using **Next.js (TypeScript + Tailwind CSS)** on the frontend and **Python FastAPI + SQLAlchemy + Alembic** on the backend.
 
 ## Current Status
 
-- **Active Stage:** Stage 2 — Design System, Responsive Sidebar, Navigation & Command Centre Dashboard (`v0.2.0`)
-- See [docs/STAGE_2.md](docs/STAGE_2.md) for Stage 2 implementation details.
-- See [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) and [docs/COMPONENTS.md](docs/COMPONENTS.md) for UI tokens and reusable components.
-- See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/ROADMAP.md](docs/ROADMAP.md) for the stage-by-stage checklist.
-- See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for architecture and system design notes.
+- **Completed Milestones:** Stages 1–10 (`v1.0` core platform implemented & verified locally with SQLite + full Alembic migrations; ready for PostgreSQL migration on Ubuntu).
+- **Documentation Hub:**
+  - [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — Beginner step-by-step startup & module tour
+  - [docs/PROGRESS.md](docs/PROGRESS.md) & [docs/ROADMAP.md](docs/ROADMAP.md) — Stage checklist & release status
+  - [docs/COMPLETE_ARCHITECTURE.md](docs/COMPLETE_ARCHITECTURE.md) — Modular monolith & DB schema map
+  - [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md) — Auth, workspace isolation, AI guardrails & secret hygiene
+  - [docs/DEPLOYMENT_UBUNTU.md](docs/DEPLOYMENT_UBUNTU.md) — Switching to PostgreSQL + Ollama + Tailscale on Ubuntu
+  - [docs/BACKUP_AND_RECOVERY.md](docs/BACKUP_AND_RECOVERY.md) — `pg_dump` automation & restore verification drills
+  - Stage Guides: [Stage 2](docs/STAGE_2.md) | [Stage 4](docs/STAGE_4.md) | [Stage 5](docs/STAGE_5_FINANCE.md) | [Stage 6](docs/STAGE_6_LOCAL_AI.md) | [Stage 7](docs/STAGE_7_AUTOMATION.md) | [Stage 8](docs/STAGE_8_BUSINESS_OS.md) | [Stage 9](docs/STAGE_9_SECOND_BRAIN.md) | [Stage 10](docs/STAGE_10_INTELLIGENCE.md)
 
-## Prerequisites (Stage 1)
+## Quick Start (Windows PowerShell)
 
-- **Git** (`2.54.0` verified)
-- **Node.js** (`v24.17.0` verified) + **npm** (`11.13.0` verified)
-- **Python 3.11** (`3.11.15` verified via `uv` / `py`)
-- **uv** (`0.11.25` verified) — recommended Python environment & package manager on Windows
-
-> **Note for later stages:** PostgreSQL / Docker (Stage 3) and Ollama (Stage 6) are not required for Stage 1.
-
-## Project Structure (Stage 1)
-
-```text
-planner/
-├── apps/
-│   └── web/               # Next.js + TypeScript + Tailwind CSS frontend
-├── backend/
-│   ├── app/
-│   │   ├── api/           # API route handlers (health check)
-│   │   ├── core/          # App configuration & settings
-│   │   └── main.py        # FastAPI entrypoint
-│   └── requirements.txt   # Pinned Python dependencies
-├── docs/
-│   ├── ARCHITECTURE.md    # System architecture & database roadmap
-│   └── PROGRESS.md        # Stage-by-stage development checklist
-├── .env.example           # Environment variable template
-├── .gitignore
-└── README.md
-```
-
-## Setup & Run Instructions (Windows PowerShell)
-
-### 1. Environment Variables
-
-Copy `.env.example` to `.env` at the repository root, and copy `apps/web/.env.example` to `apps/web/.env.local` if you want to customize the frontend API URL.
-
+### 1. Environment Setup
+If `.env` does not exist yet at the repository root:
 ```powershell
 Copy-Item .env.example .env
-Copy-Item apps/web/.env.example apps/web/.env.local
 ```
+By default on Windows, `.env` uses local SQLite (`sqlite:///./thomu_life_os.db`) so everything runs without installing PostgreSQL locally. When deploying to Ubuntu, update `DATABASE_URL` to PostgreSQL as shown in [docs/DEPLOYMENT_UBUNTU.md](docs/DEPLOYMENT_UBUNTU.md).
 
-### 2. Backend Setup (FastAPI)
-
-Run these commands inside `backend/`:
-
+### 2. Backend Setup & Run (`backend/`)
 ```powershell
 cd backend
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+Run backend automated tests (Stages 3–10):
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Verify the backend directly:
-- API Docs: `http://127.0.0.1:8000/docs`
-- Health endpoint: `http://127.0.0.1:8000/api/v1/health`
-
-### 3. Frontend Setup (Next.js)
-
-Open a **second** PowerShell terminal and run these commands inside `apps/web/`:
-
+### 3. Frontend Setup & Run (`apps/web/`)
+Open a **second** PowerShell terminal:
 ```powershell
-cd apps/web
+cd apps\web
 npm install
 npm run dev
 ```
-
-Open `http://localhost:3000` in your browser. You should see the THOMU Life OS Stage 1 Foundation screen showing a live **Connected** status from the FastAPI backend.
+Open `http://localhost:3000` in your browser (`next.config.ts` proxies `/api/v1/*` directly to `127.0.0.1:8000` for same-origin cookie security).
