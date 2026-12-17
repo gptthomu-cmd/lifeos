@@ -253,7 +253,10 @@ export async function apiFetch<T>(
     mergedHeaders.set("X-Workspace-Id", workspaceId);
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const targetUrl =
+    typeof window !== "undefined" ? path : `${API_BASE_URL}${path}`;
+
+  const response = await fetch(targetUrl, {
     ...rest,
     headers: mergedHeaders,
     credentials: "include",
