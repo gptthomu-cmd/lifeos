@@ -12,10 +12,18 @@ class Settings(BaseSettings):
 
     app_name: str = "THOMU Life OS"
     app_env: str = "development"
-    app_version: str = "0.1.0"
+    app_version: str = "0.3.0"
     backend_host: str = "127.0.0.1"
     backend_port: int = 8000
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+
+    database_url: str = "sqlite:///./thomu_life_os.db"
+    secret_key: str = "dev-only-insecure-fallback-change-in-env"
+    access_token_expire_minutes: int = 1440
+    session_cookie_name: str = "thomu_session"
+
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "qwen2.5:7b"
 
     model_config = SettingsConfigDict(
         env_file=str(ROOT_ENV_FILE),

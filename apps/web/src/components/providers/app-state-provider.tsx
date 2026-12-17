@@ -1,7 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { fetchHealthStatus, type HealthPayload } from "@/lib/api";
+import {
+  authApi,
+  fetchHealthStatus,
+  type ApiUser,
+  type ApiWorkspace,
+  type AuthResponse,
+  type HealthPayload,
+} from "@/lib/api";
 
 export type WorkspaceId = "personal" | "business";
 export type QuickCreateKind =
@@ -90,8 +97,17 @@ interface BackendState {
 }
 
 interface AppStateContextValue {
+  authLoading: boolean;
+  authUser: ApiUser | null;
+  authorizedWorkspaces: ApiWorkspace[];
+  activeWorkspaceRecord: ApiWorkspace | null;
+  activeWorkspaceId: string | null;
   activeWorkspace: WorkspaceId;
   setActiveWorkspace: (workspace: WorkspaceId) => void;
+  selectWorkspaceById: (workspaceId: string) => void;
+  applyAuthSession: (auth: AuthResponse) => void;
+  refreshAuth: () => Promise<void>;
+  signOut: () => Promise<void>;
   sidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
   toggleSidebarCollapsed: () => void;
@@ -125,6 +141,7 @@ interface AppStateContextValue {
 const AppStateContext = React.createContext<AppStateContextValue | null>(null);
 
 const UI_PREF_WORKSPACE_KEY = "thomu.ui.activeWorkspace";
+const UI_PREF_WORKSPACE_UUID_KEY = "thomu.ui.activeWorkspaceId";
 const UI_PREF_SIDEBAR_KEY = "thomu.ui.sidebarCollapsed";
 
 function makeId(prefix: string): string {
@@ -132,6 +149,11 @@ function makeId(prefix: string): string {
 }
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
+  const [authLoading, setAuthLoading] = React.useState(true);
+  const [authUser, setAuthUser] = React.useState<ApiUser | null>(null);
+  const [authorizedWorkspaces, setAuthorizedWorkspaces] = React.useState<ApiWorkspace[]>([]);
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = React.useState<string | null>(null);
+
   const [activeWorkspace, setActiveWorkspaceState] =
     React.useState<WorkspaceId>("personal");
   const [sidebarCollapsed, setSidebarCollapsedState] = React.useState(false);
@@ -146,7 +168,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     error: null,
   });
 
-  // Session-only prototype records (no credentials or real DB data persisted in browser storage)
   const [allTasks, setAllTasks] = React.useState<PrototypeTask[]>([]);
   const [allProjects, setAllProjects] = React.useState<PrototypeProject[]>([]);
   const [allGoals, setAllGoals] = React.useState<PrototypeGoal[]>([]);
@@ -155,7 +176,51 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [allNotes, setAllNotes] = React.useState<PrototypeNote[]>([]);
   const [allTransactions, setAllTransactions] = React.useState<PrototypeTransaction[]>([]);
 
-  // Restore non-sensitive UI preferences only
+  const applyAuthSession = React.useCallback((auth: AuthResponse) => {
+    setAuthUser(auth.user);
+    setAuthorizedWorkspaces(auth.workspaces);
+    let savedId: string | null = null;
+    try {
+      savedId = window.localStorage.getItem(UI_PREF_WORKSPACE_UUID_KEY);
+    } catch {
+      savedId = null;
+    }
+    const matched =
+      auth.workspaces.find((w) => w.id === savedId) ?? auth.workspaces[0] ?? null;
+    if (matched) {
+      setSelectedWorkspaceId(matched.id);
+      const kind: WorkspaceId =
+        matched.workspace_type === "business" ? "business" : "personal";
+      setActiveWorkspaceState(kind);
+    }
+  }, []);
+
+  const refreshAuth = React.useCallback(async () => {
+    setAuthLoading(true);
+    try {
+      const me = await authApi.me();
+      applyAuthSession(me);
+    } catch {
+      setAuthUser(null);
+      setAuthorizedWorkspaces([]);
+      setSelectedWorkspaceId(null);
+    } finally {
+      setAuthLoading(false);
+    }
+  }, [applyAuthSession]);
+
+  const signOut = React.useCallback(async () => {
+    try {
+      await authApi.logout();
+    } catch {
+      // ignore if already expired
+    } finally {
+      setAuthUser(null);
+      setAuthorizedWorkspaces([]);
+      setSelectedWorkspaceId(null);
+    }
+  }, []);
+
   React.useEffect(() => {
     try {
       const savedWorkspace = window.localStorage.getItem(UI_PREF_WORKSPACE_KEY);
@@ -167,11 +232,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setSidebarCollapsedState(true);
       }
     } catch {
-      // Ignore storage access errors in restricted contexts
+      // Ignore storage access errors
     }
-  }, []);
+    void refreshAuth();
+  }, [refreshAuth]);
 
-  // Global keyboard shortcut Ctrl/Cmd + K for search
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -201,21 +266,53 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     void recheckBackend();
   }, [recheckBackend]);
 
-  const setActiveWorkspace = React.useCallback((workspace: WorkspaceId) => {
-    setActiveWorkspaceState(workspace);
-    try {
-      window.localStorage.setItem(UI_PREF_WORKSPACE_KEY, workspace);
-    } catch {
-      // Ignore
-    }
-  }, []);
+  const selectWorkspaceById = React.useCallback(
+    (workspaceId: string) => {
+      const found = authorizedWorkspaces.find((w) => w.id === workspaceId);
+      if (!found) return;
+      setSelectedWorkspaceId(found.id);
+      const kind: WorkspaceId =
+        found.workspace_type === "business" ? "business" : "personal";
+      setActiveWorkspaceState(kind);
+      try {
+        window.localStorage.setItem(UI_PREF_WORKSPACE_UUID_KEY, found.id);
+        window.localStorage.setItem(UI_PREF_WORKSPACE_KEY, kind);
+      } catch {
+        // ignore
+      }
+    },
+    [authorizedWorkspaces]
+  );
+
+  const setActiveWorkspace = React.useCallback(
+    (workspace: WorkspaceId) => {
+      setActiveWorkspaceState(workspace);
+      const matched = authorizedWorkspaces.find(
+        (w) => w.workspace_type === workspace
+      );
+      if (matched) {
+        setSelectedWorkspaceId(matched.id);
+        try {
+          window.localStorage.setItem(UI_PREF_WORKSPACE_UUID_KEY, matched.id);
+        } catch {
+          // ignore
+        }
+      }
+      try {
+        window.localStorage.setItem(UI_PREF_WORKSPACE_KEY, workspace);
+      } catch {
+        // ignore
+      }
+    },
+    [authorizedWorkspaces]
+  );
 
   const setSidebarCollapsed = React.useCallback((collapsed: boolean) => {
     setSidebarCollapsedState(collapsed);
     try {
       window.localStorage.setItem(UI_PREF_SIDEBAR_KEY, String(collapsed));
     } catch {
-      // Ignore
+      // ignore
     }
   }, []);
 
@@ -347,10 +444,24 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [activeWorkspace]
   );
 
+  const activeWorkspaceRecord = React.useMemo(
+    () => authorizedWorkspaces.find((w) => w.id === selectedWorkspaceId) ?? null,
+    [authorizedWorkspaces, selectedWorkspaceId]
+  );
+
   const value = React.useMemo<AppStateContextValue>(
     () => ({
+      authLoading,
+      authUser,
+      authorizedWorkspaces,
+      activeWorkspaceRecord,
+      activeWorkspaceId: activeWorkspaceRecord?.id ?? null,
       activeWorkspace,
       setActiveWorkspace,
+      selectWorkspaceById,
+      applyAuthSession,
+      refreshAuth,
+      signOut,
       sidebarCollapsed,
       setSidebarCollapsed,
       toggleSidebarCollapsed,
@@ -381,13 +492,23 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       addTransaction,
     }),
     [
+      authLoading,
+      authUser,
+      authorizedWorkspaces,
+      activeWorkspaceRecord,
       activeWorkspace,
       setActiveWorkspace,
+      selectWorkspaceById,
+      applyAuthSession,
+      refreshAuth,
+      signOut,
       sidebarCollapsed,
       setSidebarCollapsed,
       toggleSidebarCollapsed,
       mobileSidebarOpen,
+      setMobileSidebarOpen,
       searchOpen,
+      setSearchOpen,
       quickCreateKind,
       openQuickCreate,
       closeQuickCreate,

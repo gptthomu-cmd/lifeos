@@ -5,7 +5,7 @@ import { Briefcase, Check, ChevronDown, Lock, User } from "lucide-react";
 import { useAppState, type WorkspaceId } from "@/components/providers/app-state-provider";
 import { cn } from "@/lib/utils";
 
-const WORKSPACES: {
+const FALLBACK_WORKSPACES: {
   id: WorkspaceId;
   label: string;
   subtitle: string;
@@ -26,7 +26,14 @@ const WORKSPACES: {
 ];
 
 export function WorkspaceSwitcher() {
-  const { activeWorkspace, setActiveWorkspace } = useAppState();
+  const {
+    activeWorkspace,
+    setActiveWorkspace,
+    authorizedWorkspaces,
+    activeWorkspaceRecord,
+    selectWorkspaceById,
+    authUser,
+  } = useAppState();
   const [open, setOpen] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
@@ -44,9 +51,13 @@ export function WorkspaceSwitcher() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [open]);
 
-  const current =
-    WORKSPACES.find((w) => w.id === activeWorkspace) ?? WORKSPACES[0];
-  const CurrentIcon = current.icon;
+  const currentLabel = activeWorkspaceRecord
+    ? activeWorkspaceRecord.name.replace(" Workspace", "")
+    : activeWorkspace === "personal"
+    ? "Personal"
+    : "Business";
+
+  const CurrentIcon = activeWorkspace === "business" ? Briefcase : User;
 
   return (
     <div ref={containerRef} className="relative">
@@ -63,9 +74,7 @@ export function WorkspaceSwitcher() {
             activeWorkspace === "personal" ? "text-accent-cyan" : "text-accent-gold"
           )}
         />
-        <span className="hidden sm:inline">
-          {activeWorkspace === "personal" ? "Personal" : "Business"}
-        </span>
+        <span className="hidden sm:inline">{currentLabel}</span>
         <ChevronDown className="h-3.5 w-3.5 text-text-secondary" />
       </button>
 
@@ -75,56 +84,103 @@ export function WorkspaceSwitcher() {
           className="absolute right-0 z-40 mt-2 w-72 rounded-xl border border-border-subtle bg-bg-card p-2 shadow-2xl"
         >
           <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
-            Active Workspace
+            {authUser ? "Authorized Workspaces" : "Preview Workspaces"}
           </p>
 
           <div className="space-y-1">
-            {WORKSPACES.map((ws) => {
-              const Icon = ws.icon;
-              const selected = ws.id === activeWorkspace;
-              return (
-                <button
-                  key={ws.id}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={selected}
-                  onClick={() => {
-                    setActiveWorkspace(ws.id);
-                    setOpen(false);
-                  }}
-                  className={cn(
-                    "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition",
-                    selected
-                      ? "border border-accent-cyan/35 bg-accent-cyan/10"
-                      : "border border-transparent hover:bg-bg-elevated"
-                  )}
-                >
-                  <Icon
-                    className={cn(
-                      "mt-0.5 h-4 w-4 shrink-0",
-                      ws.id === "personal" ? "text-accent-cyan" : "text-accent-gold"
-                    )}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-text-primary">
-                      {ws.label}
-                    </p>
-                    <p className="text-[11px] text-text-secondary">{ws.subtitle}</p>
-                  </div>
-                  {selected ? (
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" />
-                  ) : null}
-                </button>
-              );
-            })}
+            {authUser && authorizedWorkspaces.length > 0
+              ? authorizedWorkspaces.map((ws) => {
+                  const isBiz = ws.workspace_type === "business";
+                  const Icon = isBiz ? Briefcase : User;
+                  const selected = ws.id === activeWorkspaceRecord?.id;
+                  return (
+                    <button
+                      key={ws.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={selected}
+                      onClick={() => {
+                        selectWorkspaceById(ws.id);
+                        setOpen(false);
+                      }}
+                      className={cn(
+                        "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition",
+                        selected
+                          ? "border border-accent-cyan/35 bg-accent-cyan/10"
+                          : "border border-transparent hover:bg-bg-elevated"
+                      )}
+                    >
+                      <Icon
+                        className={cn(
+                          "mt-0.5 h-4 w-4 shrink-0",
+                          isBiz ? "text-accent-gold" : "text-accent-cyan"
+                        )}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-semibold text-text-primary">
+                          {ws.name}
+                        </p>
+                        <p className="text-[11px] text-text-secondary">
+                          {ws.workspace_type} • role: {ws.role}
+                        </p>
+                      </div>
+                      {selected ? (
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" />
+                      ) : null}
+                    </button>
+                  );
+                })
+              : FALLBACK_WORKSPACES.map((ws) => {
+                  const Icon = ws.icon;
+                  const selected = ws.id === activeWorkspace;
+                  return (
+                    <button
+                      key={ws.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={selected}
+                      onClick={() => {
+                        setActiveWorkspace(ws.id);
+                        setOpen(false);
+                      }}
+                      className={cn(
+                        "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition",
+                        selected
+                          ? "border border-accent-cyan/35 bg-accent-cyan/10"
+                          : "border border-transparent hover:bg-bg-elevated"
+                      )}
+                    >
+                      <Icon
+                        className={cn(
+                          "mt-0.5 h-4 w-4 shrink-0",
+                          ws.id === "personal"
+                            ? "text-accent-cyan"
+                            : "text-accent-gold"
+                        )}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-text-primary">
+                          {ws.label}
+                        </p>
+                        <p className="text-[11px] text-text-secondary">
+                          {ws.subtitle}
+                        </p>
+                      </div>
+                      {selected ? (
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" />
+                      ) : null}
+                    </button>
+                  );
+                })}
           </div>
 
           <div className="mt-2 border-t border-border-subtle pt-2">
             <div className="flex items-start gap-2 rounded-lg bg-bg-secondary px-2.5 py-2 text-[11px] text-text-secondary">
               <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-teal" />
               <span>
-                Stage 2 UI isolation keeps Personal &amp; Business views separate.
-                PostgreSQL authorization arrives in Stage 3.
+                {authUser
+                  ? "Workspace isolation enforced via backend memberships."
+                  : "Sign in to load your database-enforced workspaces."}
               </span>
             </div>
           </div>

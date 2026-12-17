@@ -15,10 +15,11 @@
   - [x] Personalized Command Centre dashboard & interactive prototype panels
   - [x] All 34 navigation routes & tailored planned-module pages
   - [x] Stage 2 documentation (`STAGE_2.md`, `DESIGN_SYSTEM.md`, `COMPONENTS.md`, `ROADMAP.md`)
-- [ ] **Stage 3: Database, Auth & Workspace Isolation**
-  - [ ] Configure PostgreSQL + Alembic migrations
-  - [ ] Identity tables (`users`, `sessions`, `workspaces`, `memberships`)
-  - [ ] Secure authentication & workspace-level access control
+- [x] **Stage 3: Database, Auth & Workspace Isolation**
+  - [x] Configure SQLAlchemy + Alembic migrations (SQLite local dev, PostgreSQL-ready schemas)
+  - [x] Identity & system tables (`users`, `sessions`, `workspaces`, `memberships`, `audit_logs`, `notifications`, `notification_preferences`)
+  - [x] Secure scrypt password hashing, HttpOnly cookie + JWT sessions, rate limiting & workspace membership checks
+  - [x] Frontend `/login`, `/register`, `WorkspaceSwitcher`, `UserMenu` integration + automated pytest verification
 - [ ] **Stage 4: Core Productivity & Knowledge Modules**
   - [ ] Tasks, Goals, Habits, Calendar, Notes, Projects
 - [ ] **Stage 5: Personal Finance Foundation**
