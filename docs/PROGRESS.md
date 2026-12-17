@@ -33,5 +33,7 @@
   - [x] Provider-independent AI Gateway with Ollama (`qwen2.5:7b`) readiness probe & safe deterministic fallback
   - [x] Conversations, 14 specialized agent configs, inspectable memory, and `READ`/`SUGGEST`/`CONFIRM`/`PROHIBITED` tool permissions
   - [x] Automated pytest verification & [STAGE_6_LOCAL_AI.md](STAGE_6_LOCAL_AI.md) / [AI_AGENT_PERMISSIONS.md](AI_AGENT_PERMISSIONS.md)
-- [ ] **Stage 7: Testing, Security & Backups**
+- [x] **Stage 7: Testing, Security & Automation Engine**
+  - [x] Automation workflows, execution logs, secured webhooks & idempotency, template library & connector registry
+  - [x] Automated pytest verification across Stages 3–7 & [STAGE_7_AUTOMATION.md](STAGE_7_AUTOMATION.md)
 - [ ] **Stage 8: Production Deployment (Vercel + Ubuntu + Tailscale)**

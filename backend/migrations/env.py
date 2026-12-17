@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.database.base import Base
 from app.database.session import _normalize_sqlite_url
 from app.models import ai as _ai_models  # noqa: F401
+from app.models import automation as _automation_models  # noqa: F401
 from app.models import finance as _finance_models  # noqa: F401
 from app.models import identity as _identity_models  # noqa: F401
 from app.models import knowledge as _knowledge_models  # noqa: F401

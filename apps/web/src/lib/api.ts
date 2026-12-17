@@ -913,3 +913,94 @@ export const aiApi = {
     });
   },
 };
+
+export interface ApiAutomationWorkflow {
+  id: string;
+  workspace_id: string;
+  name: string;
+  description: string | null;
+  category: string;
+  trigger_type: string;
+  schedule_cron: string | null;
+  n8n_workflow_id: string | null;
+  is_enabled: boolean;
+  has_webhook_secret: boolean;
+  last_run_at: string | null;
+  created_at: string;
+  generated_webhook_secret?: string | null;
+}
+
+export interface ApiAutomationExecution {
+  id: string;
+  workflow_id: string;
+  trigger_source: string;
+  status: string;
+  idempotency_key: string | null;
+  output_summary: string | null;
+  error_message: string | null;
+  started_at: string;
+}
+
+export interface ApiAutomationSummary {
+  workspace_id: string;
+  active_workflows: number;
+  paused_workflows: number;
+  failed_executions: number;
+  recent_executions: ApiAutomationExecution[];
+  n8n_status: string;
+}
+
+export interface ApiAutomationTemplate {
+  key: string;
+  category: string;
+  name: string;
+  trigger_type: string;
+  schedule_cron: string | null;
+  description: string;
+}
+
+export interface ApiIntegrationConnection {
+  id?: string | null;
+  provider: string;
+  display_name: string;
+  status: string;
+  scopes?: string | null;
+  last_checked_at?: string | null;
+}
+
+export const automationsApi = {
+  summary(workspaceId: string) {
+    return apiFetch<ApiAutomationSummary>("/api/v1/automations/summary", { workspaceId });
+  },
+  templates() {
+    return apiFetch<ApiAutomationTemplate[]>("/api/v1/automations/templates");
+  },
+  listWorkflows(workspaceId: string) {
+    return apiFetch<ApiAutomationWorkflow[]>("/api/v1/automations/workflows", { workspaceId });
+  },
+  createWorkflow(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch<ApiAutomationWorkflow>("/api/v1/automations/workflows", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  toggleWorkflow(workspaceId: string, id: string, is_enabled: boolean) {
+    return apiFetch<ApiAutomationWorkflow>(`/api/v1/automations/workflows/${id}`, {
+      workspaceId,
+      method: "PATCH",
+      body: JSON.stringify({ is_enabled }),
+    });
+  },
+  runWorkflow(workspaceId: string, id: string) {
+    return apiFetch<ApiAutomationExecution>(`/api/v1/automations/workflows/${id}/run`, {
+      workspaceId,
+      method: "POST",
+    });
+  },
+  listIntegrations(workspaceId: string) {
+    return apiFetch<ApiIntegrationConnection[]>("/api/v1/automations/integrations", {
+      workspaceId,
+    });
+  },
+};
