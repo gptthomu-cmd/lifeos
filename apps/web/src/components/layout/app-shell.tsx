@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Lock } from "lucide-react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { MobileSidebar } from "@/components/layout/mobile-sidebar";
+import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppHeader } from "@/components/layout/app-header";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { QuickCreateModal } from "@/components/dashboard/quick-create-modal";
@@ -16,6 +17,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { authLoading, authUser } = useAppState();
   const isAuthRoute = pathname === "/login" || pathname === "/register";
 
+  if (isAuthRoute) {
+    return (
+      <div className="flex min-h-screen w-full flex-col bg-bg-primary text-text-primary">
+        <header className="flex h-16 items-center justify-between border-b border-border-subtle bg-bg-secondary/90 px-4 sm:px-8">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-accent-cyan/40 bg-bg-card text-xs font-bold text-accent-cyan">
+              TL
+            </span>
+            <div>
+              <p className="text-sm font-semibold tracking-tight text-text-primary">
+                THOMU LIFE OS
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-text-muted">
+                Personal + Business OS
+              </p>
+            </div>
+          </Link>
+          <Link
+            href="/"
+            className="rounded-lg border border-border-subtle bg-bg-card px-3 py-1.5 text-xs font-medium text-text-secondary transition hover:border-accent-cyan/40 hover:text-text-primary"
+          >
+            Dashboard Preview
+          </Link>
+        </header>
+
+        <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
+          <div className="w-full max-w-md">{children}</div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen w-full bg-bg-primary text-text-primary">
       <AppSidebar />
@@ -23,11 +56,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AppHeader />
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          {!authLoading && !authUser && !isAuthRoute ? (
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pb-8 lg:pt-6">
+          {!authLoading && !authUser ? (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent-cyan/30 bg-bg-secondary px-4 py-2.5 text-xs">
               <span className="flex items-center gap-2 text-text-secondary">
-                <Lock className="h-3.5 w-3.5 text-accent-cyan" />
+                <Lock className="h-3.5 w-3.5 shrink-0 text-accent-cyan" />
                 <span>
                   You are viewing the local UI preview. Sign in or create an account
                   to save records to the database.
@@ -54,6 +87,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
+      <MobileBottomNav />
       <GlobalSearch />
       <QuickCreateModal />
     </div>

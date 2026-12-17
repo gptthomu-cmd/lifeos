@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AppStateProvider } from "@/components/providers/app-state-provider";
@@ -12,6 +12,18 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "THOMU Life OS",
   description: "YOUR LIFE. YOUR SYSTEM. YOUR FUTURE.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "THOMU Life OS",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0D0F12",
 };
 
 export default function RootLayout({
