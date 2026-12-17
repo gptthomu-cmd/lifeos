@@ -29,8 +29,9 @@
   - [x] Accounts, Transactions (with CSV Preview/Confirm & Reversals), Budgets, Savings Goals, Wealth Overview (INR `₹`, exact `Decimal`)
   - [x] AI CFO read-only insights foundation & strict Personal/Business ledger isolation
   - [x] Automated pytest verification & [STAGE_5_FINANCE.md](STAGE_5_FINANCE.md)
-- [ ] **Stage 6: Local AI Gateway & Basic Assistant**
-  - [ ] Connect Ollama (`qwen` model family)
-  - [ ] Provider-independent AI gateway & approval-gated task creation
+- [x] **Stage 6: Local AI Gateway & Basic Assistant**
+  - [x] Provider-independent AI Gateway with Ollama (`qwen2.5:7b`) readiness probe & safe deterministic fallback
+  - [x] Conversations, 14 specialized agent configs, inspectable memory, and `READ`/`SUGGEST`/`CONFIRM`/`PROHIBITED` tool permissions
+  - [x] Automated pytest verification & [STAGE_6_LOCAL_AI.md](STAGE_6_LOCAL_AI.md) / [AI_AGENT_PERMISSIONS.md](AI_AGENT_PERMISSIONS.md)
 - [ ] **Stage 7: Testing, Security & Backups**
 - [ ] **Stage 8: Production Deployment (Vercel + Ubuntu + Tailscale)**

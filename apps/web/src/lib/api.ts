@@ -761,3 +761,155 @@ export const financeApi = {
     });
   },
 };
+
+export interface ApiAiGatewayStatus {
+  local_provider: string;
+  ollama_base_url: string;
+  ollama_online: boolean;
+  configured_model: string;
+  available_models: string[];
+  cloud_provider_enabled: boolean;
+  privacy_notice: string;
+}
+
+export interface ApiAgentDef {
+  key: string;
+  name: string;
+  purpose: string;
+  max_permission: string;
+  supported_tools: string[];
+}
+
+export interface ApiAiConversation {
+  id: string;
+  workspace_id: string;
+  title: string;
+  agent_key: string;
+  provider: string;
+  model_name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ApiAiMessage {
+  id: string;
+  conversation_id: string;
+  role: "user" | "assistant" | "system";
+  content: string;
+  provider_used: string | null;
+  model_used: string | null;
+  created_at: string;
+}
+
+export interface ApiAiToolRun {
+  id: string;
+  workspace_id: string;
+  conversation_id: string | null;
+  agent_key: string;
+  tool_name: string;
+  permission_level: string;
+  status: string;
+  input_payload: Record<string, unknown>;
+  output_payload: Record<string, unknown> | null;
+  created_at: string;
+  executed_at: string | null;
+}
+
+export interface ApiAiMemory {
+  id: string;
+  workspace_id: string;
+  category: string;
+  title: string;
+  content: string;
+  is_enabled: boolean;
+  source: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export const aiApi = {
+  gatewayStatus() {
+    return apiFetch<ApiAiGatewayStatus>("/api/v1/ai/gateway/status");
+  },
+  agents() {
+    return apiFetch<ApiAgentDef[]>("/api/v1/ai/agents");
+  },
+  listConversations(workspaceId: string) {
+    return apiFetch<ApiAiConversation[]>("/api/v1/ai/conversations", { workspaceId });
+  },
+  createConversation(workspaceId: string, payload: { title?: string; agent_key?: string; model_name?: string }) {
+    return apiFetch<ApiAiConversation>("/api/v1/ai/conversations", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  renameConversation(workspaceId: string, id: string, title: string) {
+    return apiFetch<ApiAiConversation>(`/api/v1/ai/conversations/${id}`, {
+      workspaceId,
+      method: "PATCH",
+      body: JSON.stringify({ title }),
+    });
+  },
+  deleteConversation(workspaceId: string, id: string) {
+    return apiFetch<{ status: string }>(`/api/v1/ai/conversations/${id}`, {
+      workspaceId,
+      method: "DELETE",
+    });
+  },
+  listMessages(workspaceId: string, conversationId: string) {
+    return apiFetch<ApiAiMessage[]>(
+      `/api/v1/ai/conversations/${conversationId}/messages`,
+      { workspaceId }
+    );
+  },
+  sendMessage(workspaceId: string, conversationId: string, payload: { content: string; use_memory?: boolean }) {
+    return apiFetch<{
+      user_message: ApiAiMessage;
+      assistant_message: ApiAiMessage;
+      proposed_tool_run: ApiAiToolRun | null;
+    }>(`/api/v1/ai/conversations/${conversationId}/messages`, {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  listToolRuns(workspaceId: string) {
+    return apiFetch<ApiAiToolRun[]>("/api/v1/ai/tool-runs", { workspaceId });
+  },
+  approveToolRun(workspaceId: string, runId: string) {
+    return apiFetch<ApiAiToolRun>(`/api/v1/ai/tool-runs/${runId}/approve`, {
+      workspaceId,
+      method: "POST",
+    });
+  },
+  rejectToolRun(workspaceId: string, runId: string) {
+    return apiFetch<ApiAiToolRun>(`/api/v1/ai/tool-runs/${runId}/reject`, {
+      workspaceId,
+      method: "POST",
+    });
+  },
+  listMemory(workspaceId: string) {
+    return apiFetch<ApiAiMemory[]>("/api/v1/ai/memory", { workspaceId });
+  },
+  createMemory(workspaceId: string, payload: { category: string; title: string; content: string }) {
+    return apiFetch<ApiAiMemory>("/api/v1/ai/memory", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  toggleMemory(workspaceId: string, id: string, is_enabled: boolean) {
+    return apiFetch<ApiAiMemory>(`/api/v1/ai/memory/${id}`, {
+      workspaceId,
+      method: "PATCH",
+      body: JSON.stringify({ is_enabled }),
+    });
+  },
+  deleteMemory(workspaceId: string, id: string) {
+    return apiFetch<{ status: string }>(`/api/v1/ai/memory/${id}`, {
+      workspaceId,
+      method: "DELETE",
+    });
+  },
+};
