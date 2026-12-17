@@ -120,6 +120,8 @@ interface AppStateContextValue {
   closeQuickCreate: () => void;
   backend: BackendState;
   recheckBackend: () => Promise<void>;
+  dataVersion: number;
+  notifyDataChanged: () => void;
   tasks: PrototypeTask[];
   projects: PrototypeProject[];
   goals: PrototypeGoal[];
@@ -167,6 +169,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     payload: null,
     error: null,
   });
+  const [dataVersion, setDataVersion] = React.useState(0);
+  const notifyDataChanged = React.useCallback(() => {
+    setDataVersion((v) => v + 1);
+  }, []);
 
   const [allTasks, setAllTasks] = React.useState<PrototypeTask[]>([]);
   const [allProjects, setAllProjects] = React.useState<PrototypeProject[]>([]);
@@ -474,6 +480,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       closeQuickCreate,
       backend,
       recheckBackend,
+      dataVersion,
+      notifyDataChanged,
       tasks: allTasks.filter((t) => t.workspace === activeWorkspace),
       projects: allProjects.filter((p) => p.workspace === activeWorkspace),
       goals: allGoals.filter((g) => g.workspace === activeWorkspace),
@@ -514,6 +522,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       closeQuickCreate,
       backend,
       recheckBackend,
+      dataVersion,
+      notifyDataChanged,
       allTasks,
       allProjects,
       allGoals,

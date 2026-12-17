@@ -20,8 +20,11 @@
   - [x] Identity & system tables (`users`, `sessions`, `workspaces`, `memberships`, `audit_logs`, `notifications`, `notification_preferences`)
   - [x] Secure scrypt password hashing, HttpOnly cookie + JWT sessions, rate limiting & workspace membership checks
   - [x] Frontend `/login`, `/register`, `WorkspaceSwitcher`, `UserMenu` integration + automated pytest verification
-- [ ] **Stage 4: Core Productivity & Knowledge Modules**
-  - [ ] Tasks, Goals, Habits, Calendar, Notes, Projects
+- [x] **Stage 4: Core Productivity & Knowledge Modules**
+  - [x] Tasks, Goals & Milestones, Habits & Check-ins, Calendar Events, Notes, Private Journal & Projects models + Alembic migration
+  - [x] Versioned `/api/v1` REST endpoints with workspace authorization & cross-module links
+  - [x] Live Dashboard summary & deduplicated in-app notifications
+  - [x] Automated pytest verification & Stage 4 documentation
 - [ ] **Stage 5: Personal Finance Foundation**
   - [ ] Accounts, Transactions, Categories, Budgets, Savings Goals (INR `₹`, exact decimals)
 - [ ] **Stage 6: Local AI Gateway & Basic Assistant**

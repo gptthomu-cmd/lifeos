@@ -2,14 +2,27 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Bell, CheckCircle2, Info, Server } from "lucide-react";
+import { Bell, Check, CheckCircle2, Info, Server } from "lucide-react";
+import { notificationsApi, type ApiNotification } from "@/lib/api";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { cn } from "@/lib/utils";
 
 export function NotificationMenu() {
-  const { backend, activeWorkspace } = useAppState();
+  const { backend, authUser, activeWorkspaceId, dataVersion } = useAppState();
   const [open, setOpen] = React.useState(false);
+  const [items, setItems] = React.useState<ApiNotification[]>([]);
   const ref = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (!authUser || !activeWorkspaceId) {
+      setItems([]);
+      return;
+    }
+    void notificationsApi
+      .list(activeWorkspaceId)
+      .then(setItems)
+      .catch(() => setItems([]));
+  }, [authUser, activeWorkspaceId, dataVersion]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -21,6 +34,18 @@ export function NotificationMenu() {
     document.addEventListener("mousedown", onOutside);
     return () => document.removeEventListener("mousedown", onOutside);
   }, [open]);
+
+  const unreadCount = items.filter((n) => !n.is_read).length;
+
+  const markRead = async (id: string) => {
+    if (!activeWorkspaceId) return;
+    try {
+      const updated = await notificationsApi.markRead(activeWorkspaceId, id);
+      setItems((prev) => prev.map((n) => (n.id === id ? updated : n)));
+    } catch {
+      // ignore
+    }
+  };
 
   return (
     <div ref={ref} className="relative">
@@ -35,7 +60,11 @@ export function NotificationMenu() {
         <span
           className={cn(
             "absolute right-2 top-2 h-1.5 w-1.5 rounded-full",
-            backend.status === "connected" ? "bg-accent-teal" : "bg-status-warning"
+            unreadCount > 0
+              ? "bg-accent-cyan"
+              : backend.status === "connected"
+              ? "bg-accent-teal"
+              : "bg-status-warning"
           )}
         />
       </button>
@@ -47,12 +76,12 @@ export function NotificationMenu() {
         >
           <div className="flex items-center justify-between border-b border-border-subtle pb-2">
             <p className="text-xs font-semibold text-text-primary">
-              System Notifications
+              Notifications {unreadCount > 0 ? `(${unreadCount} unread)` : ""}
             </p>
-            <span className="text-[11px] text-text-muted">Live UI Status</span>
+            <span className="text-[11px] text-text-muted">In-App</span>
           </div>
 
-          <ul className="mt-2.5 space-y-2">
+          <ul className="mt-2.5 max-h-72 space-y-2 overflow-y-auto">
             <li className="flex items-start gap-2.5 rounded-lg border border-border-subtle bg-bg-secondary p-2.5">
               {backend.status === "connected" ? (
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-teal" />
@@ -61,7 +90,7 @@ export function NotificationMenu() {
               )}
               <div className="text-xs">
                 <p className="font-medium text-text-primary">
-                  FastAPI Backend:{" "}
+                  Backend:{" "}
                   {backend.status === "connected"
                     ? "Healthy"
                     : backend.status === "checking"
@@ -69,26 +98,50 @@ export function NotificationMenu() {
                     : "Unreachable"}
                 </p>
                 <p className="mt-0.5 text-[11px] text-text-secondary">
-                  {backend.payload
-                    ? `${backend.payload.service} (${backend.payload.version})`
-                    : backend.error ?? "Verifying Stage 1 API endpoint"}
+                  {backend.payload?.database ?? backend.error ?? "Verifying API"}
                 </p>
               </div>
             </li>
 
-            <li className="flex items-start gap-2.5 rounded-lg border border-border-subtle bg-bg-secondary p-2.5">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" />
-              <div className="text-xs">
-                <p className="font-medium text-text-primary">
-                  Active Scope:{" "}
-                  {activeWorkspace === "personal" ? "Personal" : "Business"}
-                </p>
-                <p className="mt-0.5 text-[11px] text-text-secondary">
-                  Stage 2 uses session-only prototype state. Persistent database
-                  notifications arrive in Stage 3.
-                </p>
-              </div>
-            </li>
+            {items.length === 0 ? (
+              <li className="flex items-start gap-2.5 rounded-lg border border-border-subtle bg-bg-secondary p-2.5 text-xs text-text-secondary">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" />
+                <span>
+                  {authUser
+                    ? "No overdue tasks or upcoming deadline alerts."
+                    : "Sign in to receive workspace deadline and schedule notifications."}
+                </span>
+              </li>
+            ) : (
+              items.slice(0, 8).map((n) => (
+                <li
+                  key={n.id}
+                  className={cn(
+                    "rounded-lg border p-2.5 text-xs",
+                    n.is_read
+                      ? "border-border-subtle bg-bg-secondary text-text-muted"
+                      : "border-accent-cyan/30 bg-bg-secondary text-text-primary"
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-medium">{n.title}</p>
+                    {!n.is_read ? (
+                      <button
+                        type="button"
+                        onClick={() => void markRead(n.id)}
+                        aria-label="Mark notification read"
+                        className="text-accent-cyan hover:text-accent-teal"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                      </button>
+                    ) : null}
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-text-secondary">
+                    {n.message}
+                  </p>
+                </li>
+              ))
+            )}
           </ul>
 
           <div className="mt-3 border-t border-border-subtle pt-2 text-right">
@@ -97,7 +150,7 @@ export function NotificationMenu() {
               onClick={() => setOpen(false)}
               className="text-xs font-medium text-accent-cyan hover:underline"
             >
-              View System Integrations →
+              System Integrations →
             </Link>
           </div>
         </div>

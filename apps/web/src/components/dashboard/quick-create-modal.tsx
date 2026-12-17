@@ -2,6 +2,14 @@
 
 import * as React from "react";
 import {
+  calendarApi,
+  goalsApi,
+  habitsApi,
+  notesApi,
+  projectsApi,
+  tasksApi,
+} from "@/lib/api";
+import {
   useAppState,
   type QuickCreateKind,
 } from "@/components/providers/app-state-provider";
@@ -18,44 +26,47 @@ import {
 const MODAL_META: Record<QuickCreateKind, { title: string; subtitle: string }> = {
   task: {
     title: "Add Task",
-    subtitle: "Stage 2 frontend prototype — stored in current browser session only.",
+    subtitle: "Create a task in your active workspace.",
   },
   project: {
     title: "Add Project",
-    subtitle: "Stage 2 frontend prototype — stored in current browser session only.",
+    subtitle: "Create a project with progress tracking.",
   },
   goal: {
     title: "Add Goal",
-    subtitle: "Stage 2 frontend prototype — stored in current browser session only.",
+    subtitle: "Define a measurable goal and target date.",
   },
   habit: {
     title: "Add Habit",
-    subtitle: "Stage 2 frontend prototype — stored in current browser session only.",
+    subtitle: "Track daily or weekly consistency.",
   },
   event: {
     title: "Create Calendar Event",
-    subtitle: "Stage 2 frontend prototype — stored in current browser session only.",
+    subtitle: "Scheduled in Asia/Kolkata and stored in UTC.",
   },
   note: {
     title: "Add Note",
-    subtitle: "Stage 2 frontend prototype — stored in current browser session only.",
+    subtitle: "Capture Markdown notes in your active workspace.",
   },
   idea: {
     title: "Capture Idea",
-    subtitle: "Saved into Notes under the Idea category for this session.",
+    subtitle: "Saved into Notes under the Idea type.",
   },
   transaction: {
     title: "Record Prototype Transaction (INR ₹)",
     subtitle:
-      "Stage 2 frontend prototype only — no bank integration, no permanent database persistence until Stage 5.",
+      "Stage 2 frontend prototype only — full Finance DB arrives in Stage 5.",
   },
 };
 
 export function QuickCreateModal() {
   const {
+    authUser,
+    activeWorkspaceId,
     quickCreateKind,
     closeQuickCreate,
     activeWorkspace,
+    notifyDataChanged,
     addTask,
     addProject,
     addGoal,
@@ -67,14 +78,16 @@ export function QuickCreateModal() {
 
   const [title, setTitle] = React.useState("");
   const [description, setDescription] = React.useState("");
-  const [priority, setPriority] = React.useState<"low" | "medium" | "high">("medium");
+  const [priority, setPriority] = React.useState<"low" | "medium" | "high" | "urgent">("medium");
   const [category, setCategory] = React.useState("General");
   const [date, setDate] = React.useState("2026-12-17");
   const [time, setTime] = React.useState("14:00");
-  const [horizon, setHorizon] = React.useState<"short" | "medium" | "long">("short");
+  const [goalCategory, setGoalCategory] = React.useState("personal");
   const [cadence, setCadence] = React.useState<"daily" | "weekly">("daily");
   const [txType, setTxType] = React.useState<"income" | "expense">("expense");
   const [amount, setAmount] = React.useState("");
+  const [tagsText, setTagsText] = React.useState("");
+  const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
@@ -82,20 +95,23 @@ export function QuickCreateModal() {
     setDescription("");
     setPriority("medium");
     setCategory(quickCreateKind === "idea" ? "Idea" : "General");
-    setDate("2026-12-17");
+    setDate(new Date().toISOString().slice(0, 10));
     setTime("14:00");
-    setHorizon("short");
+    setGoalCategory("personal");
     setCadence("daily");
     setTxType("expense");
     setAmount("");
+    setTagsText("");
+    setSubmitting(false);
     setError(null);
   }, [quickCreateKind]);
 
   if (!quickCreateKind) return null;
 
   const meta = MODAL_META[quickCreateKind];
+  const isDbBacked = Boolean(authUser && activeWorkspaceId && quickCreateKind !== "transaction");
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
@@ -120,11 +136,89 @@ export function QuickCreateModal() {
       return;
     }
 
+    if (isDbBacked && activeWorkspaceId) {
+      setSubmitting(true);
+      setError(null);
+      const tags = tagsText
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
+      try {
+        switch (quickCreateKind) {
+          case "task":
+            await tasksApi.create(activeWorkspaceId, {
+              title: trimmedTitle,
+              description: description.trim() || null,
+              priority,
+              due_date: date || null,
+              tags,
+            });
+            break;
+          case "project":
+            await projectsApi.create(activeWorkspaceId, {
+              title: trimmedTitle,
+              description: description.trim() || null,
+              priority,
+              deadline: date || null,
+              category: category.trim() || "General",
+              tags,
+            });
+            break;
+          case "goal":
+            await goalsApi.create(activeWorkspaceId, {
+              title: trimmedTitle,
+              description: description.trim() || null,
+              category: goalCategory,
+              target_date: date || null,
+            });
+            break;
+          case "habit":
+            await habitsApi.create(activeWorkspaceId, {
+              name: trimmedTitle,
+              description: description.trim() || null,
+              frequency: cadence,
+            });
+            break;
+          case "event": {
+            const start = new Date(`${date}T${time}:00+05:30`);
+            const end = new Date(start.getTime() + 60 * 60 * 1000);
+            await calendarApi.create(activeWorkspaceId, {
+              title: trimmedTitle,
+              description: description.trim() || null,
+              start_at: start.toISOString(),
+              end_at: end.toISOString(),
+              category: category.trim() || "schedule",
+              timezone: "Asia/Kolkata",
+            });
+            break;
+          }
+          case "note":
+          case "idea":
+            await notesApi.create(activeWorkspaceId, {
+              title: trimmedTitle,
+              content: description.trim() || trimmedTitle,
+              note_type: quickCreateKind === "idea" ? "idea" : "note",
+              tags,
+            });
+            break;
+        }
+        notifyDataChanged();
+        closeQuickCreate();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to save item.");
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
+    // Guest session preview fallback
+    const safePriority = priority === "urgent" ? "high" : priority;
     switch (quickCreateKind) {
       case "task":
         addTask({
           title: trimmedTitle,
-          priority,
+          priority: safePriority,
           dueDate: date,
           category: category.trim() || "General",
         });
@@ -133,8 +227,8 @@ export function QuickCreateModal() {
         addProject({
           name: trimmedTitle,
           status: "active",
-          priority,
-          progress: 10,
+          priority: safePriority,
+          progress: 0,
           dueDate: date,
           description: description.trim() || "Stage 2 prototype project",
         });
@@ -142,17 +236,14 @@ export function QuickCreateModal() {
       case "goal":
         addGoal({
           title: trimmedTitle,
-          horizon,
+          horizon: "short",
           targetDate: date,
           progress: 0,
           milestoneSummary: description.trim() || "Initial milestone pending",
         });
         break;
       case "habit":
-        addHabit({
-          name: trimmedTitle,
-          cadence,
-        });
+        addHabit({ name: trimmedTitle, cadence });
         break;
       case "event":
         addEvent({
@@ -171,7 +262,6 @@ export function QuickCreateModal() {
         });
         break;
     }
-
     closeQuickCreate();
   };
 
@@ -180,9 +270,9 @@ export function QuickCreateModal() {
       open={Boolean(quickCreateKind)}
       onClose={closeQuickCreate}
       title={meta.title}
-      description={`${meta.subtitle} Active workspace: ${
-        activeWorkspace === "personal" ? "Personal" : "Business"
-      }.`}
+      description={`${meta.subtitle} ${
+        isDbBacked ? "Saves to database" : "Session preview"
+      } (${activeWorkspace}).`}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
@@ -245,17 +335,18 @@ export function QuickCreateModal() {
                 id="qc-priority"
                 value={priority}
                 onChange={(e) =>
-                  setPriority(e.target.value as "low" | "medium" | "high")
+                  setPriority(e.target.value as "low" | "medium" | "high" | "urgent")
                 }
                 className="mt-1.5"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
+                <option value="urgent">Urgent</option>
               </Select>
             </div>
             <div>
-              <FieldLabel htmlFor="qc-date">Due Date</FieldLabel>
+              <FieldLabel htmlFor="qc-date">Due / Deadline Date</FieldLabel>
               <Input
                 id="qc-date"
                 type="date"
@@ -270,18 +361,21 @@ export function QuickCreateModal() {
         {quickCreateKind === "goal" ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <FieldLabel htmlFor="qc-horizon">Horizon</FieldLabel>
+              <FieldLabel htmlFor="qc-goal-cat">Category</FieldLabel>
               <Select
-                id="qc-horizon"
-                value={horizon}
-                onChange={(e) =>
-                  setHorizon(e.target.value as "short" | "medium" | "long")
-                }
+                id="qc-goal-cat"
+                value={goalCategory}
+                onChange={(e) => setGoalCategory(e.target.value)}
                 className="mt-1.5"
               >
-                <option value="short">Short-term</option>
-                <option value="medium">Medium-term</option>
-                <option value="long">Long-term</option>
+                <option value="personal">Personal</option>
+                <option value="financial">Financial</option>
+                <option value="business">Business</option>
+                <option value="career">Career</option>
+                <option value="learning">Learning</option>
+                <option value="health_fitness">Health &amp; Fitness</option>
+                <option value="technology">Technology</option>
+                <option value="creative">Creative</option>
               </Select>
             </div>
             <div>
@@ -315,7 +409,7 @@ export function QuickCreateModal() {
         {quickCreateKind === "event" ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <FieldLabel htmlFor="qc-event-date">Date</FieldLabel>
+              <FieldLabel htmlFor="qc-event-date">Date (IST)</FieldLabel>
               <Input
                 id="qc-event-date"
                 type="date"
@@ -325,7 +419,7 @@ export function QuickCreateModal() {
               />
             </div>
             <div>
-              <FieldLabel htmlFor="qc-event-time">Time</FieldLabel>
+              <FieldLabel htmlFor="qc-event-time">Start Time (IST)</FieldLabel>
               <Input
                 id="qc-event-time"
                 type="time"
@@ -337,14 +431,25 @@ export function QuickCreateModal() {
           </div>
         ) : null}
 
-        {quickCreateKind === "project" ||
-        quickCreateKind === "goal" ||
+        {quickCreateKind === "task" ||
+        quickCreateKind === "project" ||
         quickCreateKind === "note" ||
         quickCreateKind === "idea" ? (
           <div>
-            <FieldLabel htmlFor="qc-description">
-              {quickCreateKind === "goal" ? "Initial Milestone Summary" : "Notes / Details"}
-            </FieldLabel>
+            <FieldLabel htmlFor="qc-tags">Tags (comma separated)</FieldLabel>
+            <Input
+              id="qc-tags"
+              value={tagsText}
+              onChange={(e) => setTagsText(e.target.value)}
+              placeholder="e.g., priority, mvp"
+              className="mt-1.5"
+            />
+          </div>
+        ) : null}
+
+        {quickCreateKind !== "transaction" ? (
+          <div>
+            <FieldLabel htmlFor="qc-description">Description / Details</FieldLabel>
             <Textarea
               id="qc-description"
               value={description}
@@ -359,8 +464,8 @@ export function QuickCreateModal() {
           <Button variant="ghost" onClick={closeQuickCreate}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary">
-            Add to Session
+          <Button type="submit" variant="primary" disabled={submitting}>
+            {submitting ? "Saving..." : isDbBacked ? "Save to Database" : "Add to Session"}
           </Button>
         </div>
       </form>
