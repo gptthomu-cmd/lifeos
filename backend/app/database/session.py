@@ -13,12 +13,16 @@ from app.core.config import get_settings
 
 
 def _normalize_sqlite_url(url: str) -> str:
-    """Ensure relative SQLite DB paths resolve inside backend/ consistently."""
+    """Normalize SQLite relative paths and Supabase/Postgres URLs for psycopg v3."""
     if url.startswith("sqlite:///./"):
         backend_dir = Path(__file__).resolve().parents[2]
         rel = url.removeprefix("sqlite:///./")
         db_path = (backend_dir / rel).resolve()
         return f"sqlite:///{db_path.as_posix()}"
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgres://")
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgresql://")
     return url
 
 
