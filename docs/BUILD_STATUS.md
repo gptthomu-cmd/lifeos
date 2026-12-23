@@ -1,19 +1,18 @@
 # THOMU Life OS — Build Status Tracker
 
+- **Version:** `v1.1.0`
+- **Branch:** `main`
+- **Local Verification:** `13/13` backend `pytest` tests passing (`ec411516541b`), frontend `next lint` + `tsc --noEmit` + `next build` verified.
+
 ## Completed
-- [x] **Stages 1–10 Core Platform (`v1.0`):** FastAPI backend, Alembic migrations (through `b07998c7f172`), 12/12 `pytest` tests passing, 41 Next.js routes built (`lint`, `typecheck`, `next build` clean).
-- [x] **Dual Desktop & Mobile UI (`v1.0+`):** Independent `MobileCommandCenter` (`<1024px`: swipe metrics, segmented thumb tabs, Voice Add, floating `+` FAB, offline read cache, bottom nav) and Desktop customizable Command Center (`>=1024px`).
-- [x] **Dark / Light / Accent Theme System:** Customizable Dark/Light mode + Cyan/Teal/Gold accent tokens in `/settings`.
-- [x] **NKT Business Presets:** Quick-provision buttons in `/workspaces` (`NKT Group`, `NKT Vessels House`, `Nedumpurath Towers`, `NKT Charge Hub`).
-- [x] **GitHub Sync:** Repository live at `https://github.com/gptthomu-cmd/lifeos` (`main`).
+- [x] Stages 1–10 Core Platform + Gaming & Hobbies (`/hobbies`)
+- [x] Separated Public Website (`/`, `/features`, `/privacy`, `/terms`, `robots.ts`, `sitemap.ts`) & Private App (`/app`, `/login`, `/register`, workspace RBAC)
+- [x] Separate Mobile Command Center (`<1024px`) & Desktop Customizable Command Center (`>=1024px`)
+- [x] Dark / Light / Accent Theme Customizer + NKT Business Presets
+- [x] GitHub Actions CI, Dependabot, PR/Issue Templates & `SECURITY.md`
 
-## Pending / Future
-- [ ] **Vercel Deployment:** Import `gptthomu-cmd/lifeos` with Root Directory = `apps/web` (waiting on user click in Vercel UI).
-- [ ] **Ubuntu Server + PostgreSQL + Ollama Activation:** Deferred by user until Ubuntu host is ready (`infrastructure/deployment/ubuntu_deploy.sh` prepared).
-- [ ] **Gaming & Hobbies Module:** Future dedicated module beyond current MVP scope.
-- [ ] **Native Android APK Build:** Planned via Capacitor after live Vercel HTTPS deployment (`docs/ANDROID_BUILD.md`).
-
-## Known Limitations
-- Local Windows runs SQLite (`thomu_life_os.db`) due to Smart App Control blocking unsigned PostgreSQL binaries; Ubuntu production switches seamlessly to PostgreSQL 16 via `DATABASE_URL`.
-- Live Ollama (`qwen2.5:7b`) falls back deterministically when offline/uninstalled.
-- No automated native Android `.apk` has been compiled yet.
+## Pending / Next User Actions
+- [ ] Switch `gptthomu-cmd/lifeos` visibility to **Private** in GitHub Repo Settings
+- [ ] Set Vercel **Root Directory** to `apps/web` and click **Deploy**
+- [ ] Provision Cloud PostgreSQL (Neon/Supabase) + Ubuntu i5-8500T (`Ollama` + `n8n` over Tailscale) when ready
+- [ ] Native Android APK build via Capacitor after live Vercel HTTPS URL is active

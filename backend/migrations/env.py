@@ -14,6 +14,7 @@ from app.models import ai as _ai_models  # noqa: F401
 from app.models import automation as _automation_models  # noqa: F401
 from app.models import business as _business_models  # noqa: F401
 from app.models import finance as _finance_models  # noqa: F401
+from app.models import hobbies as _hobbies_models  # noqa: F401
 from app.models import identity as _identity_models  # noqa: F401
 from app.models import intelligence as _intelligence_models  # noqa: F401
 from app.models import knowledge as _knowledge_models  # noqa: F401

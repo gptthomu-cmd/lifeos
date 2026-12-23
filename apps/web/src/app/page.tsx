@@ -24,6 +24,7 @@ import {
 } from "@/components/providers/app-state-provider";
 import { DashboardGreeting } from "@/components/dashboard/dashboard-greeting";
 import { MobileCommandCenter } from "@/components/dashboard/mobile-command-center";
+import { PublicLanding } from "@/components/marketing/public-landing";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { MyDayPanel } from "@/components/dashboard/my-day-panel";
 import { GoalsPanel } from "@/components/dashboard/goals-panel";
@@ -55,6 +56,7 @@ const QUICK_ACTION_BAR: {
 
 export default function DashboardPage() {
   const {
+    authLoading,
     authUser,
     activeWorkspaceId,
     activeWorkspace,
@@ -149,6 +151,10 @@ export default function DashboardPage() {
   const guestExpense = transactions
     .filter((t) => t.type === "expense")
     .reduce((s, t) => s + t.amountInr, 0);
+
+  if (!authLoading && !authUser) {
+    return <PublicLanding />;
+  }
 
   return (
     <div className="space-y-6">

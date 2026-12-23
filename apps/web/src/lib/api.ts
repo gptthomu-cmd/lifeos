@@ -1439,3 +1439,36 @@ export const intelligenceApi = {
     return "/api/v1/intelligence/backup-export";
   },
 };
+
+export interface ApiHobbyItem {
+  id: string;
+  workspace_id: string;
+  title: string;
+  category: string;
+  platform_or_spec: string | null;
+  status: string;
+  hours_or_count: number;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const hobbiesApi = {
+  list(workspaceId: string, category?: string) {
+    const q = category ? `?category=${encodeURIComponent(category)}` : "";
+    return apiFetch<ApiHobbyItem[]>(`/api/v1/hobbies${q}`, { workspaceId });
+  },
+  create(workspaceId: string, payload: Record<string, unknown>) {
+    return apiFetch<ApiHobbyItem>("/api/v1/hobbies", {
+      workspaceId,
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  remove(workspaceId: string, id: string) {
+    return apiFetch<{ status: string }>(`/api/v1/hobbies/${id}`, {
+      workspaceId,
+      method: "DELETE",
+    });
+  },
+};

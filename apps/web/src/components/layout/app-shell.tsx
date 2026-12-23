@@ -16,6 +16,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { authLoading, authUser } = useAppState();
   const isAuthRoute = pathname === "/login" || pathname === "/register";
+  const isPublicMarketingRoute =
+    pathname === "/features" ||
+    pathname === "/privacy" ||
+    pathname === "/terms" ||
+    pathname === "/app" ||
+    (pathname === "/" && !authLoading && !authUser);
 
   React.useEffect(() => {
     try {
@@ -31,6 +37,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       // ignore storage errors
     }
   }, []);
+
+  if (isPublicMarketingRoute) {
+    return <>{children}</>;
+  }
 
   if (isAuthRoute) {
     return (
