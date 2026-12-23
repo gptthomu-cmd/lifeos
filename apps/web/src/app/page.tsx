@@ -17,12 +17,13 @@ import {
   Server,
   Target,
 } from "lucide-react";
-import { dashboardApi, tasksApi, type DashboardSummary } from "@/lib/api";
+import { dashboardApi, financeApi, tasksApi, type ApiFinanceSummary, type DashboardSummary } from "@/lib/api";
 import {
   useAppState,
   type QuickCreateKind,
 } from "@/components/providers/app-state-provider";
 import { DashboardGreeting } from "@/components/dashboard/dashboard-greeting";
+import { MobileCommandCenter } from "@/components/dashboard/mobile-command-center";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { MyDayPanel } from "@/components/dashboard/my-day-panel";
 import { GoalsPanel } from "@/components/dashboard/goals-panel";
@@ -69,19 +70,48 @@ export default function DashboardPage() {
   } = useAppState();
 
   const [summary, setSummary] = React.useState<DashboardSummary | null>(null);
+  const [financeSummary, setFinanceSummary] = React.useState<ApiFinanceSummary | null>(null);
+  const [showMobileOrDesktopHint, setShowMobileOrDesktopHint] = React.useState(false);
+  const [hiddenWidgets, setHiddenWidgets] = React.useState<Record<string, boolean>>({});
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("thomu_desktop_hidden_widgets");
+      if (saved) setHiddenWidgets(JSON.parse(saved) as Record<string, boolean>);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleWidget = (key: string) => {
+    setHiddenWidgets((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      try {
+        window.localStorage.setItem("thomu_desktop_hidden_widgets", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   const loadSummary = React.useCallback(async () => {
     if (!authUser || !activeWorkspaceId) {
       setSummary(null);
+      setFinanceSummary(null);
       return;
     }
     setLoading(true);
     setError(null);
     try {
-      const data = await dashboardApi.summary(activeWorkspaceId);
+      const [data, fin] = await Promise.all([
+        dashboardApi.summary(activeWorkspaceId),
+        financeApi.summary(activeWorkspaceId).catch(() => null),
+      ]);
       setSummary(data);
+      setFinanceSummary(fin);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load dashboard.");
     } finally {
@@ -124,6 +154,15 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <DashboardGreeting />
 
+      {/* Dedicated Mobile OS Interface (< 1024px) */}
+      <MobileCommandCenter
+        summary={summary}
+        financeSummary={financeSummary}
+        onToggleDbTask={toggleDbTask}
+      />
+
+      {/* Dedicated Desktop Command Center (>= 1024px) */}
+      <div className="hidden space-y-6 lg:block">
       <section aria-label="Quick actions" className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-text-muted">
@@ -145,18 +184,51 @@ export default function DashboardPage() {
           })}
         </div>
 
-        {authUser ? (
+        <div className="flex items-center gap-2">
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
-            onClick={() => void loadSummary()}
-            disabled={loading}
+            onClick={() => setShowMobileOrDesktopHint((v) => !v)}
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh DB
+            Customize Widgets
           </Button>
-        ) : null}
+          {authUser ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void loadSummary()}
+              disabled={loading}
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              Refresh DB
+            </Button>
+          ) : null}
+        </div>
       </section>
+
+      {showMobileOrDesktopHint ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border-subtle bg-bg-secondary px-4 py-2.5 text-xs">
+          <span className="font-medium text-text-secondary">Desktop Widget Visibility:</span>
+          {[
+            { key: "kpis", label: "KPI Grid" },
+            { key: "panels", label: "Main Modules" },
+          ].map((w) => (
+            <button
+              key={w.key}
+              type="button"
+              onClick={() => toggleWidget(w.key)}
+              className={cn(
+                "rounded-md border px-2.5 py-1 text-xs font-medium",
+                hiddenWidgets[w.key]
+                  ? "border-border-subtle bg-bg-card text-text-muted"
+                  : "border-accent-cyan/40 bg-accent-cyan/10 text-accent-cyan"
+              )}
+            >
+              {hiddenWidgets[w.key] ? `Show ${w.label}` : `✓ ${w.label}`}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {error ? (
         <ErrorState
@@ -171,7 +243,8 @@ export default function DashboardPage() {
           <LoadingState message="Loading live workspace dashboard..." />
         ) : summary ? (
           <>
-            <section aria-label="Database overview metrics">
+            {!hiddenWidgets.kpis ? (
+              <section aria-label="Database overview metrics">
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
                   title="Tasks Today"
@@ -235,8 +308,10 @@ export default function DashboardPage() {
                 />
               </div>
             </section>
+            ) : null}
 
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+            {!hiddenWidgets.panels ? (
+              <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
               <div className="space-y-6 xl:col-span-7">
                 <Card>
                   <CardHeader>
@@ -490,6 +565,7 @@ export default function DashboardPage() {
                 <AIChatPanel />
               </div>
             </div>
+            ) : null}
           </>
         ) : null
       ) : (
@@ -595,6 +671,7 @@ export default function DashboardPage() {
           </Link>
         </div>
       </section>
+      </div>
     </div>
   );
 }

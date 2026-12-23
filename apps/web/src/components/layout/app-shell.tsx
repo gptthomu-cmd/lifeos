@@ -17,6 +17,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { authLoading, authUser } = useAppState();
   const isAuthRoute = pathname === "/login" || pathname === "/register";
 
+  React.useEffect(() => {
+    try {
+      const t = window.localStorage.getItem("thomu_ui_theme");
+      const a = window.localStorage.getItem("thomu_ui_accent");
+      if (t === "light" || t === "dark") {
+        document.documentElement.dataset.theme = t;
+      }
+      if (a === "cyan" || a === "teal" || a === "gold") {
+        document.documentElement.dataset.accent = a;
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   if (isAuthRoute) {
     return (
       <div className="flex min-h-screen w-full flex-col bg-bg-primary text-text-primary">

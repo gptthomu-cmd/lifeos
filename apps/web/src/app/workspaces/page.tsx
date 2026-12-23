@@ -153,6 +153,53 @@ export default function WorkspacesPage() {
                   {creating ? "Creating..." : "Create Workspace"}
                 </Button>
               </form>
+              <div className="mt-4 border-t border-border-subtle pt-3">
+                <p className="mb-2 text-xs font-medium text-text-secondary">
+                  Quick-Provision NKT Business Workspaces (Isolated Ledgers):
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    "NKT Group",
+                    "NKT Vessels House",
+                    "Nedumpurath Towers",
+                    "NKT Charge Hub",
+                  ].map((preset) => {
+                    const exists = authorizedWorkspaces.some(
+                      (w) => w.name.toLowerCase() === preset.toLowerCase()
+                    );
+                    return (
+                      <Button
+                        key={preset}
+                        type="button"
+                        size="sm"
+                        variant={exists ? "secondary" : "outline"}
+                        disabled={exists || creating}
+                        onClick={async () => {
+                          setCreating(true);
+                          setError(null);
+                          try {
+                            await workspacesApi.create({
+                              name: preset,
+                              workspace_type: "business",
+                            });
+                            await refreshAuth();
+                          } catch (err) {
+                            setError(
+                              err instanceof Error
+                                ? err.message
+                                : "Failed to create workspace."
+                            );
+                          } finally {
+                            setCreating(false);
+                          }
+                        }}
+                      >
+                        {exists ? `✓ ${preset}` : `+ ${preset}`}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
               <FieldError message={error} />
             </CardContent>
           </Card>

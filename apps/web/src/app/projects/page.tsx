@@ -53,6 +53,22 @@ export default function ProjectsPage() {
         }
       />
 
+      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border-subtle bg-bg-secondary px-3 py-2 text-[11px] text-text-secondary">
+        <span className="mr-1 font-semibold uppercase tracking-wider text-text-muted">
+          Workflow:
+        </span>
+        {["IDEA", "SCOPE", "BUILD", "TEST", "VALIDATE", "SHIP", "IMPROVE"].map(
+          (step, idx) => (
+            <React.Fragment key={step}>
+              <span className="rounded bg-bg-card px-2 py-0.5 font-medium text-accent-cyan">
+                {step}
+              </span>
+              {idx < 6 && <span className="text-text-muted">→</span>}
+            </React.Fragment>
+          )
+        )}
+      </div>
+
       {authUser ? (
         loading && dbProjects.length === 0 ? (
           <LoadingState message="Loading projects..." />

@@ -1,10 +1,14 @@
 "use client";
 
+import * as React from "react";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BackendStatusCard } from "@/components/backend-status-card";
+
+const THEME_KEY = "thomu_ui_theme";
+const ACCENT_KEY = "thomu_ui_accent";
 
 export default function SettingsPage() {
   const {
@@ -14,15 +18,102 @@ export default function SettingsPage() {
     setSidebarCollapsed,
   } = useAppState();
 
+  const [theme, setTheme] = React.useState<"dark" | "light">("dark");
+  const [accent, setAccent] = React.useState<"cyan" | "teal" | "gold">("cyan");
+
+  React.useEffect(() => {
+    try {
+      const savedTheme = window.localStorage.getItem(THEME_KEY);
+      const savedAccent = window.localStorage.getItem(ACCENT_KEY);
+      if (savedTheme === "light" || savedTheme === "dark") setTheme(savedTheme);
+      if (savedAccent === "cyan" || savedAccent === "teal" || savedAccent === "gold") {
+        setAccent(savedAccent);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const applyTheme = (next: "dark" | "light") => {
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try {
+      window.localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // ignore
+    }
+  };
+
+  const applyAccent = (next: "cyan" | "teal" | "gold") => {
+    setAccent(next);
+    document.documentElement.dataset.accent = next;
+    try {
+      window.localStorage.setItem(ACCENT_KEY, next);
+    } catch {
+      // ignore
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Settings"
-        description="Configure non-sensitive interface preferences and verify local API connectivity."
+        title="Settings & Appearance"
+        description="Configure theme, accent color, workspace defaults, and inspect live API health."
         maturity="active"
       />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Theme Mode (Dark / Light)</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center gap-2">
+            <Button
+              variant={theme === "dark" ? "primary" : "outline"}
+              size="sm"
+              onClick={() => applyTheme("dark")}
+            >
+              Dark Mode (Default)
+            </Button>
+            <Button
+              variant={theme === "light" ? "primary" : "outline"}
+              size="sm"
+              onClick={() => applyTheme("light")}
+            >
+              Light Mode
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Interface Accent Color</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center gap-2">
+            <Button
+              variant={accent === "cyan" ? "primary" : "outline"}
+              size="sm"
+              onClick={() => applyAccent("cyan")}
+            >
+              Electric Cyan
+            </Button>
+            <Button
+              variant={accent === "teal" ? "primary" : "outline"}
+              size="sm"
+              onClick={() => applyAccent("teal")}
+            >
+              Teal Signal
+            </Button>
+            <Button
+              variant={accent === "gold" ? "gold" : "outline"}
+              size="sm"
+              onClick={() => applyAccent("gold")}
+            >
+              Executive Gold
+            </Button>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <CardTitle>Default Workspace View</CardTitle>
