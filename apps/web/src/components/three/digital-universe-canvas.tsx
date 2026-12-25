@@ -122,13 +122,29 @@ function InteractiveNodeMesh({
         <meshStandardMaterial
           color={node.color}
           emissive={node.color}
-          emissiveIntensity={isSelected || hovered ? 0.65 : 0.25}
-          roughness={0.28}
-          metalness={0.55}
+          emissiveIntensity={isSelected || hovered ? 0.78 : 0.28}
+          roughness={0.24}
+          metalness={0.62}
         />
       </mesh>
+      {(isSelected || hovered) && (
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[radius * 1.55, 0.022, 12, 48]} />
+          <meshStandardMaterial
+            color={node.color}
+            emissive={node.color}
+            emissiveIntensity={1.1}
+          />
+        </mesh>
+      )}
       <Html distanceFactor={10} center style={{ pointerEvents: "none" }}>
-        <div className="whitespace-nowrap rounded-md border border-[#29313A] bg-[#0D0F12]/90 px-2 py-0.5 text-[11px] font-medium text-[#F4F7FA] shadow-md">
+        <div
+          className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium shadow-md transition ${
+            isSelected
+              ? "border-[#22D3EE] bg-[#0D0F12]/95 text-[#22D3EE]"
+              : "border-[#29313A] bg-[#0D0F12]/90 text-[#F4F7FA]"
+          }`}
+        >
           {node.label}
         </div>
       </Html>
@@ -143,24 +159,55 @@ function UniverseScene({
   onSelectNode,
 }: DigitalUniverseCanvasProps) {
   const animate = quality.allowPostRotation;
+  const controlsRef = React.useRef<React.ComponentRef<typeof OrbitControls>>(null);
+  const coreRef = React.useRef<THREE.Group>(null);
+  const selectedNode = React.useMemo(
+    () => nodes.find((n) => n.id === selectedId) ?? null,
+    [nodes, selectedId]
+  );
+
+  useFrame((_, delta) => {
+    if (animate && coreRef.current) {
+      coreRef.current.rotation.y += delta * 0.3;
+      coreRef.current.rotation.z += delta * 0.12;
+    }
+    if (controlsRef.current) {
+      const targetVec = selectedNode
+        ? new THREE.Vector3(...selectedNode.position).multiplyScalar(0.35)
+        : new THREE.Vector3(0, 0, 0);
+      controlsRef.current.target.lerp(targetVec, 0.06);
+      controlsRef.current.update();
+    }
+  });
 
   return (
     <>
       <color attach="background" args={["#0D0F12"]} />
-      <ambientLight intensity={0.6} />
-      <pointLight position={[6, 8, 6]} intensity={1.8} color="#22D3EE" />
-      <pointLight position={[-6, -4, -6]} intensity={1.1} color="#D6B56D" />
+      <ambientLight intensity={0.65} />
+      <pointLight position={[6, 8, 6]} intensity={2.0} color="#22D3EE" />
+      <pointLight position={[-6, -4, -6]} intensity={1.2} color="#D6B56D" />
+      <pointLight position={[0, -6, 4]} intensity={0.9} color="#14B8A6" />
 
-      {/* Central Core */}
-      <mesh position={[0, 0, 0]}>
-        <octahedronGeometry args={[0.62, 0]} />
-        <meshStandardMaterial
-          color="#22D3EE"
-          emissive="#14B8A6"
-          emissiveIntensity={0.45}
-          wireframe
-        />
-      </mesh>
+      {/* Central Spatial Core */}
+      <group ref={coreRef} position={[0, 0, 0]}>
+        <mesh>
+          <octahedronGeometry args={[0.62, 0]} />
+          <meshStandardMaterial
+            color="#22D3EE"
+            emissive="#14B8A6"
+            emissiveIntensity={0.55}
+            wireframe
+          />
+        </mesh>
+        <mesh rotation={[Math.PI / 3, 0.4, 0]}>
+          <torusGeometry args={[0.92, 0.015, 12, 64]} />
+          <meshStandardMaterial
+            color="#D6B56D"
+            emissive="#D6B56D"
+            emissiveIntensity={0.6}
+          />
+        </mesh>
+      </group>
 
       {/* Connection Lines from Core to Real Workspace Nodes */}
       {nodes.map((node) => (
@@ -170,7 +217,7 @@ function UniverseScene({
           color={selectedId === node.id ? "#22D3EE" : "#29313A"}
           lineWidth={selectedId === node.id ? 2 : 1}
           transparent
-          opacity={0.75}
+          opacity={0.78}
         />
       ))}
 
@@ -186,10 +233,11 @@ function UniverseScene({
 
       <InstancedStarField count={quality.particleCount} animate={animate} />
       <OrbitControls
+        ref={controlsRef}
         enablePan={false}
         minDistance={4}
         maxDistance={14}
-        autoRotate={animate}
+        autoRotate={animate && !selectedId}
         autoRotateSpeed={0.35}
       />
     </>

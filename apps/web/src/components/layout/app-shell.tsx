@@ -45,10 +45,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (isAuthRoute) {
     return (
-      <div className="flex min-h-screen w-full flex-col bg-bg-primary text-text-primary">
-        <header className="flex h-16 items-center justify-between border-b border-border-subtle bg-bg-secondary/90 px-4 sm:px-8">
+      <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-bg-primary text-text-primary">
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.1),transparent_55%)]"
+        />
+        <header className="flex h-16 items-center justify-between border-b border-border-subtle/80 bg-bg-secondary/85 px-4 backdrop-blur-xl sm:px-8">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-accent-cyan/40 bg-bg-card text-xs font-bold text-accent-cyan">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-accent-cyan/40 bg-bg-card text-xs font-bold text-accent-cyan shadow-[0_0_16px_rgba(34,211,238,0.18)]">
               TL
             </span>
             <div>
@@ -60,12 +64,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </p>
             </div>
           </Link>
-          <Link
-            href="/"
-            className="rounded-lg border border-border-subtle bg-bg-card px-3 py-1.5 text-xs font-medium text-text-secondary transition hover:border-accent-cyan/40 hover:text-text-primary"
-          >
-            Dashboard Preview
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/universe"
+              className="hidden rounded-lg border border-border-subtle bg-bg-card px-3 py-1.5 text-xs font-medium text-text-secondary transition hover:border-accent-cyan/40 hover:text-text-primary sm:inline-flex"
+            >
+              3D Universe
+            </Link>
+            <Link
+              href="/"
+              className="rounded-lg border border-border-subtle bg-bg-card px-3 py-1.5 text-xs font-medium text-text-secondary transition hover:border-accent-cyan/40 hover:text-text-primary"
+            >
+              Home
+            </Link>
+          </div>
         </header>
 
         <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
@@ -76,7 +88,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen w-full bg-bg-primary text-text-primary">
+    <div className="relative flex min-h-screen w-full bg-bg-primary text-text-primary">
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(34,211,238,0.05),transparent_50%)]"
+      />
       <AppSidebar />
       <MobileSidebar />
 

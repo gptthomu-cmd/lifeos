@@ -77,6 +77,20 @@ a,
   outline-offset: 2px;
 }
 
+.spatial-surface {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-card) 94%, transparent),
+    color-mix(in srgb, var(--bg-secondary) 98%, transparent)
+  );
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+}
+
+.spatial-glow-cyan {
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.14);
+}
+
 /* Subtle scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
