@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { LogIn, LogOut, Plug, Settings, ShieldCheck, User } from "lucide-react";
+import { LogIn, LogOut, Plug, Settings, ShieldCheck, User, Users } from "lucide-react";
 import { useAppState } from "@/components/providers/app-state-provider";
 
 export function UserMenu() {
@@ -75,6 +75,16 @@ export function UserMenu() {
               >
                 <LogIn className="h-3.5 w-3.5" />
                 Sign In / Register
+              </Link>
+            ) : null}
+            {authUser ? (
+              <Link
+                href="/profiles"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-accent-cyan transition hover:bg-bg-elevated"
+              >
+                <Users className="h-3.5 w-3.5" />
+                Switch / Manage Profiles
               </Link>
             ) : null}
             <Link

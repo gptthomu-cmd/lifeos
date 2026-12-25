@@ -44,11 +44,32 @@ class UserSession(Base):
     ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    active_profile_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("sub_profiles.id", ondelete="SET NULL"),
+        nullable=True,
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )
 
     user: Mapped[User] = relationship(back_populates="sessions")
+
+
+class SubProfile(Base, TimestampMixin):
+    """Netflix-style secondary user profile under a primary account."""
+
+    __tablename__ = "sub_profiles"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=new_uuid)
+    owner_user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    display_name: Mapped[str] = mapped_column(String(80), nullable=False)
+    avatar_color: Mapped[str] = mapped_column(String(16), default="#22D3EE", nullable=False)
+    profile_role: Mapped[str] = mapped_column(String(24), default="secondary", nullable=False)
+    pin_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    is_primary: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
 
 class Workspace(Base, TimestampMixin):

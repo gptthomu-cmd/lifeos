@@ -18,6 +18,7 @@ from app.api.intelligence import router as intelligence_router
 from app.api.knowledge import router as knowledge_router
 from app.api.notes import journal_router, notes_router
 from app.api.notifications import router as notifications_router
+from app.api.profiles import router as profiles_router
 from app.api.projects import router as projects_router
 from app.api.tasks import router as tasks_router
 from app.api.workspaces import router as workspaces_router
@@ -58,6 +59,7 @@ app.include_router(business_router, prefix="/api/v1")
 app.include_router(knowledge_router, prefix="/api/v1")
 app.include_router(intelligence_router, prefix="/api/v1")
 app.include_router(hobbies_router, prefix="/api/v1")
+app.include_router(profiles_router, prefix="/api/v1")
 
 
 @app.get("/", summary="Root service info")

@@ -1472,3 +1472,43 @@ export const hobbiesApi = {
     });
   },
 };
+
+export interface ApiSubProfile {
+  id: string;
+  display_name: string;
+  avatar_color: string;
+  profile_role: string;
+  is_primary: boolean;
+  has_pin: boolean;
+  created_at: string;
+}
+
+export const profilesApi = {
+  list() {
+    return apiFetch<{ active_profile_id: string | null; profiles: ApiSubProfile[] }>(
+      "/api/v1/profiles"
+    );
+  },
+  create(payload: {
+    display_name: string;
+    avatar_color: string;
+    profile_role: "secondary" | "restricted";
+    pin?: string;
+  }) {
+    return apiFetch<ApiSubProfile>("/api/v1/profiles", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  select(profileId: string, pin?: string) {
+    return apiFetch<ApiSubProfile>(`/api/v1/profiles/${profileId}/select`, {
+      method: "POST",
+      body: JSON.stringify({ pin: pin || null }),
+    });
+  },
+  remove(profileId: string) {
+    return apiFetch<{ status: string }>(`/api/v1/profiles/${profileId}`, {
+      method: "DELETE",
+    });
+  },
+};
