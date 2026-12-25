@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AppStateProvider } from "@/components/providers/app-state-provider";
+import { ThomuMotionProvider } from "@/components/providers/motion-provider";
 import { AppShell } from "@/components/layout/app-shell";
 
 const inter = Inter({
@@ -34,9 +35,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body className="min-h-screen bg-bg-primary font-sans text-text-primary antialiased">
-        <AppStateProvider>
-          <AppShell>{children}</AppShell>
-        </AppStateProvider>
+        <ThomuMotionProvider>
+          <AppStateProvider>
+            <AppShell>{children}</AppShell>
+          </AppStateProvider>
+        </ThomuMotionProvider>
       </body>
     </html>
   );

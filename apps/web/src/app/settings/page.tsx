@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BackendStatusCard } from "@/components/backend-status-card";
+import { QUALITY_STORAGE_KEY, type QualityMode } from "@/lib/quality-profile";
 
 const THEME_KEY = "thomu_ui_theme";
 const ACCENT_KEY = "thomu_ui_accent";
@@ -20,15 +21,18 @@ export default function SettingsPage() {
 
   const [theme, setTheme] = React.useState<"dark" | "light">("dark");
   const [accent, setAccent] = React.useState<"cyan" | "teal" | "gold">("cyan");
+  const [qualityMode, setQualityMode] = React.useState<QualityMode>("auto");
 
   React.useEffect(() => {
     try {
       const savedTheme = window.localStorage.getItem(THEME_KEY);
       const savedAccent = window.localStorage.getItem(ACCENT_KEY);
+      const savedQ = window.localStorage.getItem(QUALITY_STORAGE_KEY) as QualityMode | null;
       if (savedTheme === "light" || savedTheme === "dark") setTheme(savedTheme);
       if (savedAccent === "cyan" || savedAccent === "teal" || savedAccent === "gold") {
         setAccent(savedAccent);
       }
+      if (savedQ) setQualityMode(savedQ);
     } catch {
       // ignore storage errors
     }
@@ -155,6 +159,40 @@ export default function SettingsPage() {
             >
               Collapsed (Icon Rail)
             </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle>3D Graphics Quality Profile</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center gap-2">
+            {(
+              [
+                ["auto", "Auto (Device-Aware)"],
+                ["immersive", "Full Immersive"],
+                ["balanced", "Balanced"],
+                ["lightweight", "Lightweight (Mobile)"],
+                ["reduced", "Reduced Motion"],
+                ["static", "Static 2D Fallback"],
+              ] as const
+            ).map(([key, label]) => (
+              <Button
+                key={key}
+                variant={qualityMode === key ? "primary" : "outline"}
+                size="sm"
+                onClick={() => {
+                  setQualityMode(key);
+                  try {
+                    window.localStorage.setItem(QUALITY_STORAGE_KEY, key);
+                  } catch {
+                    // ignore
+                  }
+                }}
+              >
+                {label}
+              </Button>
+            ))}
           </CardContent>
         </Card>
       </div>

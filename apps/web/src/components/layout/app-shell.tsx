@@ -8,6 +8,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { MobileSidebar } from "@/components/layout/mobile-sidebar";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppHeader } from "@/components/layout/app-header";
+import { PageTransition } from "@/components/providers/motion-provider";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { QuickCreateModal } from "@/components/dashboard/quick-create-modal";
 import { useAppState } from "@/components/providers/app-state-provider";
@@ -108,7 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           ) : null}
 
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
 
