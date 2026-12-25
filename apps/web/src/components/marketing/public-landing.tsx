@@ -3,7 +3,7 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   Bot,
@@ -24,6 +24,10 @@ import {
   X,
 } from "lucide-react";
 import { THOMU_EASE } from "@/lib/motion";
+import { Spotlight } from "@/components/motion-primitives/spotlight";
+import { BorderTrail } from "@/components/motion-primitives/border-trail";
+import { TextScramble } from "@/components/motion-primitives/text-scramble";
+import { AnimatedTabs } from "@/components/motion-primitives/animated-tabs";
 
 const HeroSpatialCore = dynamic(
   () => import("@/components/three/hero-spatial-core").then((m) => m.HeroSpatialCore),
@@ -43,6 +47,7 @@ const MODULES = [
     desc: "Independent Desktop and Android-first Mobile interfaces synced to one workspace account with offline snapshots.",
     icon: Layers,
     accent: "text-accent-cyan border-accent-cyan/30 bg-accent-cyan/10",
+    spotlight: "rgba(34, 211, 238, 0.16)",
     href: "/app",
   },
   {
@@ -50,6 +55,7 @@ const MODULES = [
     desc: "Tasks, subtasks, goals, milestones, habits, calendar blocks, and IDEA → IMPROVE project pipelines.",
     icon: CheckSquare,
     accent: "text-accent-teal border-accent-teal/30 bg-accent-teal/10",
+    spotlight: "rgba(20, 184, 166, 0.16)",
     href: "/projects",
   },
   {
@@ -57,6 +63,7 @@ const MODULES = [
     desc: "Exact-decimal INR (₹) ledger, CSV import preview, budgets, savings goals, and strict workspace separation.",
     icon: Wallet,
     accent: "text-accent-gold border-accent-gold/30 bg-accent-gold/10",
+    spotlight: "rgba(214, 181, 109, 0.16)",
     href: "/finance",
   },
   {
@@ -64,6 +71,7 @@ const MODULES = [
     desc: "Isolated workspaces for NKT Group, Vessels House, Nedumpurath Towers, Charge Hub, vendors, and properties.",
     icon: Briefcase,
     accent: "text-accent-cyan border-accent-cyan/30 bg-accent-cyan/10",
+    spotlight: "rgba(34, 211, 238, 0.16)",
     href: "/business",
   },
   {
@@ -71,6 +79,7 @@ const MODULES = [
     desc: "Private document storage, cited workspace retrieval, courses, research topics, and Future Simulator.",
     icon: Brain,
     accent: "text-accent-teal border-accent-teal/30 bg-accent-teal/10",
+    spotlight: "rgba(20, 184, 166, 0.16)",
     href: "/second-brain",
   },
   {
@@ -78,15 +87,16 @@ const MODULES = [
     desc: "Interactive Three.js ecosystem map, local-first Ollama/Qwen AI gateway, Netflix-style profiles, and 3D printing.",
     icon: Box,
     accent: "text-accent-gold border-accent-gold/30 bg-accent-gold/10",
+    spotlight: "rgba(214, 181, 109, 0.16)",
     href: "/universe",
   },
 ];
 
 const EXPERIENCE_MODES = [
   {
-    id: "desktop",
+    id: "desktop" as const,
     label: "Desktop OS",
-    icon: Layers,
+    icon: <Layers className="h-3.5 w-3.5" />,
     title: "Multi-Column Command Workspace",
     summary:
       "Collapsible sidebar, Ctrl+K global command palette, customizable dashboard widgets, and full keyboard navigation.",
@@ -97,9 +107,9 @@ const EXPERIENCE_MODES = [
     ],
   },
   {
-    id: "mobile",
+    id: "mobile" as const,
     label: "Android PWA",
-    icon: Smartphone,
+    icon: <Smartphone className="h-3.5 w-3.5" />,
     title: "One-Handed Mobile Experience",
     summary:
       "Designed independently for Android phones — not a shrunk desktop page. Bottom navigation, swipeable KPI rail, and Voice Add.",
@@ -110,9 +120,9 @@ const EXPERIENCE_MODES = [
     ],
   },
   {
-    id: "spatial",
+    id: "spatial" as const,
     label: "3D Universe",
-    icon: Box,
+    icon: <Box className="h-3.5 w-3.5" />,
     title: "Interactive Three.js Spatial Map",
     summary:
       "Explore your live workspaces, AI Command 3D, Knowledge Galaxy, and Business Universe in WebGL with device-aware quality.",
@@ -122,7 +132,7 @@ const EXPERIENCE_MODES = [
       "Respects prefers-reduced-motion with zero-crash fallbacks",
     ],
   },
-] as const;
+];
 
 export function PublicLanding() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -133,10 +143,13 @@ export function PublicLanding() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-bg-primary text-text-primary">
-      {/* Subtle ambient background grid */}
+      {/* Native CSS Scroll-Driven Progress Bar */}
+      <div aria-hidden="true" className="scroll-progress-bar" />
+
+      {/* Subtle ambient background */}
       <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.08),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(20,184,166,0.06),transparent_50%)]"
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.09),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(20,184,166,0.06),transparent_50%)]"
       />
 
       {/* Sticky Glassmorphic Header */}
@@ -194,42 +207,50 @@ export function PublicLanding() {
           </button>
         </div>
 
-        {mobileMenuOpen && (
-          <div className="border-t border-border-subtle bg-bg-secondary px-4 py-4 sm:hidden">
-            <div className="flex flex-col gap-3 text-sm">
-              <Link href="/features" onClick={() => setMobileMenuOpen(false)} className="text-text-secondary hover:text-text-primary">
-                Features
-              </Link>
-              <Link href="/universe" onClick={() => setMobileMenuOpen(false)} className="text-text-secondary hover:text-text-primary">
-                3D Universe
-              </Link>
-              <Link href="/privacy" onClick={() => setMobileMenuOpen(false)} className="text-text-secondary hover:text-text-primary">
-                Privacy
-              </Link>
-              <Link href="/terms" onClick={() => setMobileMenuOpen(false)} className="text-text-secondary hover:text-text-primary">
-                Terms
-              </Link>
-              <div className="mt-2 flex gap-2">
-                <Link
-                  href="/login"
-                  className="flex-1 rounded-lg border border-border-subtle bg-bg-card py-2 text-center text-xs font-medium text-text-primary"
-                >
-                  Sign In
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2, ease: THOMU_EASE }}
+              className="overflow-hidden border-t border-border-subtle bg-bg-secondary px-4 py-4 sm:hidden"
+            >
+              <div className="flex flex-col gap-3 text-sm">
+                <Link href="/features" onClick={() => setMobileMenuOpen(false)} className="text-text-secondary hover:text-text-primary">
+                  Features
                 </Link>
-                <Link
-                  href="/register"
-                  className="flex-1 rounded-lg bg-accent-cyan py-2 text-center text-xs font-semibold text-bg-primary"
-                >
-                  Create Account
+                <Link href="/universe" onClick={() => setMobileMenuOpen(false)} className="text-text-secondary hover:text-text-primary">
+                  3D Universe
                 </Link>
+                <Link href="/privacy" onClick={() => setMobileMenuOpen(false)} className="text-text-secondary hover:text-text-primary">
+                  Privacy
+                </Link>
+                <Link href="/terms" onClick={() => setMobileMenuOpen(false)} className="text-text-secondary hover:text-text-primary">
+                  Terms
+                </Link>
+                <div className="mt-2 flex gap-2">
+                  <Link
+                    href="/login"
+                    className="flex-1 rounded-lg border border-border-subtle bg-bg-card py-2 text-center text-xs font-medium text-text-primary"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="flex-1 rounded-lg bg-accent-cyan py-2 text-center text-xs font-semibold text-bg-primary"
+                  >
+                    Create Account
+                  </Link>
+                </div>
               </div>
-            </div>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       <main className="mx-auto max-w-6xl space-y-20 px-4 py-10 sm:px-6 sm:py-16">
-        {/* Hero Section with Interactive 3D Spatial Core */}
+        {/* Hero Section with Motion Primitives + Interactive 3D Spatial Core */}
         <section className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
@@ -239,7 +260,7 @@ export function PublicLanding() {
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-accent-cyan/30 bg-accent-cyan/10 px-3 py-1 text-xs font-medium text-accent-cyan">
               <Sparkles className="h-3.5 w-3.5" />
-              One Ecosystem. One Control Center.
+              <TextScramble>ONE ECOSYSTEM. ONE CONTROL CENTER.</TextScramble>
             </div>
 
             <h1 className="text-3xl font-bold tracking-tight sm:text-5xl sm:leading-[1.12]">
@@ -292,13 +313,14 @@ export function PublicLanding() {
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.45, ease: THOMU_EASE, delay: 0.08 }}
-            className="lg:col-span-6"
+            className="relative rounded-2xl lg:col-span-6"
           >
+            <BorderTrail size={90} duration={7} />
             <HeroSpatialCore className="h-[340px] w-full sm:h-[420px]" />
           </motion.div>
         </section>
 
-        {/* Interactive Platform Experience Switcher */}
+        {/* Interactive Platform Experience Switcher with AnimatedTabs */}
         <section className="rounded-2xl border border-border-subtle bg-bg-secondary/70 p-5 sm:p-8">
           <div className="flex flex-col justify-between gap-4 border-b border-border-subtle pb-5 sm:flex-row sm:items-center">
             <div>
@@ -310,43 +332,39 @@ export function PublicLanding() {
               </h2>
             </div>
 
-            <div className="inline-flex rounded-xl border border-border-subtle bg-bg-primary p-1">
-              {EXPERIENCE_MODES.map((mode) => {
-                const Icon = mode.icon;
-                const active = activeMode === mode.id;
-                return (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    onClick={() => setActiveMode(mode.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                      active
-                        ? "bg-accent-cyan text-bg-primary"
-                        : "text-text-secondary hover:text-text-primary"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {mode.label}
-                  </button>
-                );
-              })}
-            </div>
+            <AnimatedTabs
+              items={EXPERIENCE_MODES}
+              value={activeMode}
+              onChange={setActiveMode}
+              layoutId="landing-experience-tabs"
+            />
           </div>
 
           <div className="mt-6 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-7">
-              <h3 className="text-lg font-semibold text-text-primary">{currentMode.title}</h3>
-              <p className="text-sm leading-relaxed text-text-secondary">
-                {currentMode.summary}
-              </p>
-              <ul className="space-y-2 text-xs text-text-secondary">
-                {currentMode.highlights.map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent-teal" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+            <div className="lg:col-span-7">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentMode.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: THOMU_EASE }}
+                  className="space-y-4"
+                >
+                  <h3 className="text-lg font-semibold text-text-primary">{currentMode.title}</h3>
+                  <p className="text-sm leading-relaxed text-text-secondary">
+                    {currentMode.summary}
+                  </p>
+                  <ul className="space-y-2 text-xs text-text-secondary">
+                    {currentMode.highlights.map((item) => (
+                      <li key={item} className="flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-accent-teal" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             <div className="grid grid-cols-2 gap-3 lg:col-span-5">
@@ -360,11 +378,14 @@ export function PublicLanding() {
                 return (
                   <div
                     key={stat.label}
-                    className="rounded-xl border border-border-subtle bg-bg-card p-3.5"
+                    className="group relative overflow-hidden rounded-xl border border-border-subtle bg-bg-card p-3.5"
                   >
-                    <StatIcon className="h-4 w-4 text-accent-cyan" />
-                    <p className="mt-2 text-[11px] text-text-muted">{stat.label}</p>
-                    <p className="text-xs font-semibold text-text-primary">{stat.value}</p>
+                    <Spotlight size={140} />
+                    <StatIcon className="relative z-10 h-4 w-4 text-accent-cyan" />
+                    <p className="relative z-10 mt-2 text-[11px] text-text-muted">{stat.label}</p>
+                    <p className="relative z-10 text-xs font-semibold text-text-primary">
+                      {stat.value}
+                    </p>
                   </div>
                 );
               })}
@@ -372,7 +393,7 @@ export function PublicLanding() {
           </div>
         </section>
 
-        {/* Modular Bento Grid */}
+        {/* Modular Bento Grid with Motion Primitives Spotlight */}
         <section className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -403,9 +424,10 @@ export function PublicLanding() {
                 >
                   <Link
                     href={m.href}
-                    className="group flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition hover:-translate-y-0.5 hover:border-accent-cyan/40"
+                    className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border-subtle bg-bg-card p-5 transition hover:-translate-y-0.5 hover:border-accent-cyan/40"
                   >
-                    <div>
+                    <Spotlight color={m.spotlight} size={220} />
+                    <div className="relative z-10">
                       <div className="flex items-center justify-between">
                         <span
                           className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border ${m.accent}`}
@@ -452,11 +474,16 @@ export function PublicLanding() {
             return (
               <div
                 key={item.title}
-                className="rounded-2xl border border-border-subtle bg-bg-secondary/70 p-5"
+                className="group relative overflow-hidden rounded-2xl border border-border-subtle bg-bg-secondary/70 p-5"
               >
-                <Icon className={`h-5 w-5 ${item.color}`} />
-                <h3 className="mt-3 text-sm font-semibold text-text-primary">{item.title}</h3>
-                <p className="mt-1.5 text-xs leading-5 text-text-secondary">{item.desc}</p>
+                <Spotlight size={180} />
+                <Icon className={`relative z-10 h-5 w-5 ${item.color}`} />
+                <h3 className="relative z-10 mt-3 text-sm font-semibold text-text-primary">
+                  {item.title}
+                </h3>
+                <p className="relative z-10 mt-1.5 text-xs leading-5 text-text-secondary">
+                  {item.desc}
+                </p>
               </div>
             );
           })}
