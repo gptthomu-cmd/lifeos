@@ -26,6 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Spotlight } from "@/components/motion-primitives/spotlight";
 import { cn } from "@/lib/utils";
 
 export default function AIAssistantPage() {
@@ -156,7 +157,34 @@ export default function AIAssistantPage() {
           description="Conversations, inspectable memory, and approval-gated tool runs are scoped to your workspace."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <div className="space-y-6">
+          {/* Quick Agent Presets */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { name: "Personal Assistant", prompt: "Summarize my top priorities for today." },
+              { name: "AI CFO Agent", prompt: "Review my monthly INR cash flow and savings rate." },
+              { name: "NKT Business Ops", prompt: "Check open work orders and business tasks." },
+              { name: "Second Brain", prompt: "Search my workspace notes for recent project ideas." },
+            ].map((agent) => (
+              <button
+                key={agent.name}
+                type="button"
+                onClick={() => setPrompt(agent.prompt)}
+                className="group relative overflow-hidden rounded-2xl border border-border-subtle bg-bg-card/90 p-3.5 text-left transition hover:border-accent-cyan/40"
+              >
+                <Spotlight size={140} />
+                <div className="relative z-10 flex items-center gap-2">
+                  <Bot className="h-3.5 w-3.5 text-accent-cyan" />
+                  <span className="text-xs font-semibold text-text-primary">{agent.name}</span>
+                </div>
+                <p className="relative z-10 mt-1 truncate text-[11px] text-text-muted">
+                  {agent.prompt}
+                </p>
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
           {/* Left: Conversations & Memory */}
           <div className="space-y-6 xl:col-span-4">
             <Card>
@@ -406,6 +434,7 @@ export default function AIAssistantPage() {
               </CardContent>
             </Card>
           </div>
+        </div>
         </div>
       )}
     </div>

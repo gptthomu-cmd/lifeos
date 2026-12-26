@@ -5,11 +5,14 @@ import Link from "next/link";
 import {
   Boxes,
   Briefcase,
+  Building2,
   FolderKanban,
   Lock,
   TrendingUp,
   Wrench,
+  Zap,
 } from "lucide-react";
+import { Spotlight } from "@/components/motion-primitives/spotlight";
 import { businessApi, type ApiBusinessDashboard } from "@/lib/api";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { PageHeader } from "@/components/layout/page-header";
@@ -141,6 +144,62 @@ export default function BusinessPage() {
                   icon={Wrench}
                   tone="default"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+                {[
+                  {
+                    name: "NKT Group",
+                    role: "Holding & Group Operations",
+                    href: "/workspaces",
+                    icon: Briefcase,
+                    tone: "text-accent-gold",
+                  },
+                  {
+                    name: "NKT Vessels House",
+                    role: "Commercial Retail & Inventory",
+                    href: "/operations",
+                    icon: Building2,
+                    tone: "text-accent-cyan",
+                  },
+                  {
+                    name: "Nedumpurath Towers",
+                    role: "Real Estate, Leases & Maintenance",
+                    href: "/assets",
+                    icon: Building2,
+                    tone: "text-accent-teal",
+                  },
+                  {
+                    name: "NKT Charge Hub",
+                    role: "EV Charging Stations & Energy",
+                    href: "/operations",
+                    icon: Zap,
+                    tone: "text-accent-cyan",
+                  },
+                ].map((entity) => {
+                  const Icon = entity.icon;
+                  return (
+                    <Link
+                      key={entity.name}
+                      href={entity.href}
+                      className="group relative overflow-hidden rounded-2xl border border-border-subtle bg-bg-card/90 p-4 transition hover:-translate-y-0.5 hover:border-accent-cyan/40"
+                    >
+                      <Spotlight size={160} />
+                      <div className="relative z-10 flex items-center justify-between">
+                        <Icon className={`h-4 w-4 ${entity.tone}`} strokeWidth={1.85} />
+                        <span className="rounded border border-border-subtle bg-bg-secondary px-1.5 py-0.5 text-[10px] text-text-muted">
+                          NKT OS
+                        </span>
+                      </div>
+                      <p className="relative z-10 mt-3 text-sm font-semibold text-text-primary">
+                        {entity.name}
+                      </p>
+                      <p className="relative z-10 mt-0.5 text-[11px] text-text-secondary">
+                        {entity.role}
+                      </p>
+                    </Link>
+                  );
+                })}
               </div>
 
               <Card>

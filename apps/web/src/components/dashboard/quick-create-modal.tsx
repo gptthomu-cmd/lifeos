@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Mic, MicOff, Sparkles } from "lucide-react";
 import {
   calendarApi,
   goalsApi,
@@ -89,6 +90,8 @@ export function QuickCreateModal() {
   const [tagsText, setTagsText] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [nlInput, setNlInput] = React.useState("");
+  const [listening, setListening] = React.useState(false);
 
   React.useEffect(() => {
     setTitle("");
@@ -104,7 +107,69 @@ export function QuickCreateModal() {
     setTagsText("");
     setSubmitting(false);
     setError(null);
+    setNlInput("");
+    setListening(false);
   }, [quickCreateKind]);
+
+  const applyNaturalLanguage = React.useCallback(
+    (raw: string) => {
+      const text = raw.trim();
+      if (!text) return;
+      if (/\burgent\b/i.test(text)) setPriority("urgent");
+      else if (/\bhigh\b/i.test(text)) setPriority("high");
+      else if (/\blow\b/i.test(text)) setPriority("low");
+
+      const amountMatch = text.match(/(?:₹|rs\.?|inr)\s*(\d+(?:\.\d{1,2})?)/i);
+      if (amountMatch) {
+        setAmount(amountMatch[1]);
+        if (/\b(income|salary|received|earned)\b/i.test(text)) {
+          setTxType("income");
+        } else {
+          setTxType("expense");
+        }
+      }
+
+      const cleaned = text
+        .replace(/^(task|note|idea|goal|event|spend|spent|paid)\s*[:\-]?\s*/i, "")
+        .trim();
+      setTitle(cleaned || text);
+      setError(null);
+    },
+    []
+  );
+
+  const handleVoiceCapture = () => {
+    if (typeof window === "undefined") return;
+    const SpeechRec =
+      (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
+        .SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setError("Voice input is supported in Chrome/Edge/Android browsers.");
+      return;
+    }
+    const recognition = new (SpeechRec as new () => {
+      lang: string;
+      interimResults: boolean;
+      maxAlternatives: number;
+      onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+      onerror: (() => void) | null;
+      onend: (() => void) | null;
+      start: () => void;
+    })();
+    recognition.lang = "en-IN";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    setListening(true);
+    recognition.onresult = (e) => {
+      const transcript = e.results?.[0]?.[0]?.transcript || "";
+      setNlInput(transcript);
+      applyNaturalLanguage(transcript);
+    };
+    recognition.onerror = () => setListening(false);
+    recognition.onend = () => setListening(false);
+    recognition.start();
+  };
 
   if (!quickCreateKind) return null;
 
@@ -275,6 +340,45 @@ export function QuickCreateModal() {
       } (${activeWorkspace}).`}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Natural-Language + Voice Quick Parse */}
+        <div className="rounded-xl border border-accent-cyan/25 bg-bg-secondary/80 p-2.5">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent-cyan" />
+            <input
+              type="text"
+              value={nlInput}
+              onChange={(e) => setNlInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  applyNaturalLanguage(nlInput);
+                }
+              }}
+              placeholder="Voice or quick phrase (e.g., Urgent: Call NKT vendor)"
+              className="min-w-0 flex-1 bg-transparent text-xs text-text-primary placeholder:text-text-muted focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => applyNaturalLanguage(nlInput)}
+              className="rounded-md border border-border-subtle bg-bg-card px-2 py-1 text-[10px] font-medium text-accent-cyan hover:border-accent-cyan/40"
+            >
+              Parse
+            </button>
+            <button
+              type="button"
+              onClick={handleVoiceCapture}
+              aria-label="Voice input"
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition ${
+                listening
+                  ? "border-status-danger bg-status-danger/15 text-status-danger animate-pulse"
+                  : "border-border-subtle bg-bg-card text-text-secondary hover:border-accent-cyan/40 hover:text-accent-cyan"
+              }`}
+            >
+              {listening ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+            </button>
+          </div>
+        </div>
+
         <div>
           <FieldLabel htmlFor="qc-title">
             {quickCreateKind === "transaction" ? "Transaction Description" : "Title"}

@@ -3,14 +3,20 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, Bot, Brain, Briefcase, Cpu, Layers, Sliders } from "lucide-react";
+import { ArrowRight, Bot, Brain, Briefcase, Clock, Cpu, Layers, Sliders, Wallet } from "lucide-react";
 import {
   aiApi,
+  financeApi,
+  goalsApi,
   intelligenceApi,
   knowledgeApi,
+  projectsApi,
   type ApiAgentDef,
   type ApiAnalyticsSummary,
+  type ApiFinanceSummary,
+  type ApiGoal,
   type ApiKnowledgeDoc,
+  type ApiProject,
 } from "@/lib/api";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { PageHeader } from "@/components/layout/page-header";
@@ -54,7 +60,7 @@ class WebGLErrorBoundary extends React.Component<
   }
 }
 
-type UniverseMode = "ecosystem" | "ai" | "knowledge" | "business";
+type UniverseMode = "ecosystem" | "ai" | "knowledge" | "business" | "finance" | "timeline";
 
 function orbitPosition(index: number, total: number, radius = 3.2): [number, number, number] {
   const angle = (index / Math.max(total, 1)) * Math.PI * 2;
@@ -70,6 +76,9 @@ export default function UniversePage() {
   const [analytics, setAnalytics] = React.useState<ApiAnalyticsSummary | null>(null);
   const [agents, setAgents] = React.useState<ApiAgentDef[]>([]);
   const [docs, setDocs] = React.useState<ApiKnowledgeDoc[]>([]);
+  const [financeSummary, setFinanceSummary] = React.useState<ApiFinanceSummary | null>(null);
+  const [goals, setGoals] = React.useState<ApiGoal[]>([]);
+  const [projects, setProjects] = React.useState<ApiProject[]>([]);
   const [selectedNode, setSelectedNode] = React.useState<UniverseNode | null>(null);
 
   React.useEffect(() => {
@@ -89,10 +98,16 @@ export default function UniversePage() {
       intelligenceApi.analytics(activeWorkspaceId).catch(() => null),
       aiApi.agents().catch(() => []),
       knowledgeApi.listDocuments(activeWorkspaceId).catch(() => []),
-    ]).then(([a, ag, d]) => {
+      financeApi.summary(activeWorkspaceId).catch(() => null),
+      goalsApi.list(activeWorkspaceId).catch(() => []),
+      projectsApi.list(activeWorkspaceId).catch(() => []),
+    ]).then(([a, ag, d, fin, g, p]) => {
       setAnalytics(a);
       setAgents(ag);
       setDocs(d);
+      setFinanceSummary(fin);
+      setGoals(g);
+      setProjects(p);
     });
   }, [authUser, activeWorkspaceId]);
 
@@ -170,6 +185,122 @@ export default function UniversePage() {
         href: "/documents",
         color: i % 2 === 0 ? "#22D3EE" : "#14B8A6",
         position: orbitPosition(i, Math.min(docs.length, 8), 3.3),
+      }));
+    }
+
+    if (mode === "finance") {
+      if (!financeSummary) {
+        return [
+          {
+            id: "fin-accounts",
+            label: "INR Accounts",
+            subtitle: "Sign in to load live account balances and exact-decimal INR ledger.",
+            href: "/finance/accounts",
+            color: "#D6B56D",
+            position: [2.8, 0.2, 0.4],
+          },
+          {
+            id: "fin-budgets",
+            label: "Budgets & Savings",
+            subtitle: "Track monthly category limits and emergency fund goals.",
+            href: "/finance/budgets",
+            color: "#22D3EE",
+            position: [-2.8, -0.2, 0.5],
+          },
+          {
+            id: "fin-wealth",
+            label: "Net Worth & Wealth",
+            subtitle: "Assets, liabilities, and long-term wealth milestones.",
+            href: "/finance/wealth",
+            color: "#14B8A6",
+            position: [0, 0.5, -2.8],
+          },
+        ];
+      }
+      return [
+        {
+          id: "fin-balance",
+          label: `Balance ₹${financeSummary.total_balance}`,
+          subtitle: "Total liquid balance across active workspace accounts.",
+          href: "/finance/accounts",
+          color: "#D6B56D",
+          position: orbitPosition(0, 5, 3.2),
+        },
+        {
+          id: "fin-income",
+          label: `Income ₹${financeSummary.monthly_income}`,
+          subtitle: "Monthly recorded income in INR.",
+          href: "/finance/transactions",
+          color: "#22C55E",
+          position: orbitPosition(1, 5, 3.2),
+        },
+        {
+          id: "fin-expense",
+          label: `Expenses ₹${financeSummary.monthly_expenses}`,
+          subtitle: "Monthly recorded expenses in INR.",
+          href: "/finance/transactions",
+          color: "#F59E0B",
+          position: orbitPosition(2, 5, 3.2),
+        },
+        {
+          id: "fin-savings",
+          label: `Savings ₹${financeSummary.monthly_savings}`,
+          subtitle: `Allocated savings progress · ${financeSummary.savings_goals_count} goal(s)`,
+          href: "/finance/savings",
+          color: "#22D3EE",
+          position: orbitPosition(3, 5, 3.2),
+        },
+        {
+          id: "fin-networth",
+          label: `Cash Flow ₹${financeSummary.net_cash_flow}`,
+          subtitle: `Savings rate ${financeSummary.savings_rate_pct}% · Budget utilization ${financeSummary.budget_utilization_pct}%`,
+          href: "/finance/wealth",
+          color: "#14B8A6",
+          position: orbitPosition(4, 5, 3.2),
+        },
+      ];
+    }
+
+    if (mode === "timeline") {
+      const timelineItems = [
+        ...goals.slice(0, 4).map((g) => ({
+          id: `goal-${g.id}`,
+          label: g.title,
+          subtitle: `Goal (${g.status}) · ${g.progress}% complete`,
+          href: "/goals",
+          color: "#D6B56D",
+        })),
+        ...projects.slice(0, 4).map((p) => ({
+          id: `proj-${p.id}`,
+          label: p.title,
+          subtitle: `Project (${p.status}) · ${p.progress}% complete`,
+          href: "/projects",
+          color: "#22D3EE",
+        })),
+      ];
+      if (timelineItems.length === 0) {
+        return [
+          {
+            id: "tl-goals",
+            label: "Future Goals",
+            subtitle: "Create goals or projects to populate your 3D Life Timeline.",
+            href: "/goals",
+            color: "#D6B56D",
+            position: [2.7, 0.4, 0],
+          },
+          {
+            id: "tl-sim",
+            label: "Future Simulator",
+            subtitle: "Model long-term financial & productivity scenarios.",
+            href: "/future-simulator",
+            color: "#14B8A6",
+            position: [-2.7, -0.3, 0.4],
+          },
+        ];
+      }
+      return timelineItems.map((item, i) => ({
+        ...item,
+        position: orbitPosition(i, timelineItems.length, 3.4),
       }));
     }
 
@@ -267,7 +398,7 @@ export default function UniversePage() {
         position: orbitPosition(5, 6, 3.3),
       },
     ];
-  }, [mode, analytics, agents, docs, authorizedWorkspaces]);
+  }, [mode, analytics, agents, docs, authorizedWorkspaces, financeSummary, goals, projects]);
 
   const handleQualityChange = (next: QualityMode) => {
     setPreferredQuality(next);
@@ -309,6 +440,8 @@ export default function UniversePage() {
           {(
             [
               { id: "ecosystem", label: "Digital Universe", icon: Layers },
+              { id: "finance", label: "Financial Galaxy", icon: Wallet },
+              { id: "timeline", label: "Life Timeline 3D", icon: Clock },
               { id: "ai", label: "AI Command 3D", icon: Bot },
               { id: "knowledge", label: "Knowledge Galaxy", icon: Brain },
               { id: "business", label: "Business Universe", icon: Briefcase },
