@@ -9,6 +9,7 @@ import { useAppState } from "@/components/providers/app-state-provider";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FieldError, FieldLabel, Input } from "@/components/ui/input";
+import { GoogleConnectButton } from "@/components/auth/google-connect-button";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -110,6 +111,14 @@ export default function RegisterPage() {
               {submitting ? "Creating account..." : "Create Account"}
             </Button>
           </form>
+
+          <div className="my-4 flex items-center gap-3 text-[11px] text-text-muted">
+            <span className="h-px flex-1 bg-border-subtle" />
+            <span>OR</span>
+            <span className="h-px flex-1 bg-border-subtle" />
+          </div>
+
+          <GoogleConnectButton label="Sign up with Google" redirectNext="/" />
 
           <p className="mt-4 text-center text-xs text-text-secondary">
             Already have an account?{" "}

@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import json
+import os
 import re
+import secrets
+import urllib.error
+import urllib.request
 import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -210,6 +216,136 @@ def login(
         detail="User signed in.",
     )
     db.commit()
+
+    return AuthResponse(
+        access_token=token,
+        expires_at=expires_at,
+        user=UserOut(
+            id=user.id,
+            email=user.email,
+            full_name=user.full_name,
+            is_active=user.is_active,
+            created_at=user.created_at,
+        ),
+        workspaces=_load_user_workspaces(db, user.id),
+    )
+
+
+class SupabaseOAuthRequest(BaseModel):
+    access_token: str = Field(min_length=16)
+
+
+@router.post(
+    "/supabase-oauth",
+    response_model=AuthResponse,
+    summary="Verify Supabase OAuth token (Google) and issue a Life OS session",
+)
+def supabase_oauth(
+    payload: SupabaseOAuthRequest,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+) -> AuthResponse:
+    """Verify a Supabase Auth JWT with Supabase and create/sync the local User & session."""
+    auth_rate_limiter.check(request, scope="login")
+    supabase_url = os.getenv(
+        "SUPABASE_URL",
+        os.getenv("NEXT_PUBLIC_SUPABASE_URL", "https://hyvvalfwyicckoyraqrc.supabase.co"),
+    ).rstrip("/")
+    supabase_key = os.getenv(
+        "SUPABASE_ANON_KEY",
+        os.getenv(
+            "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+            "sb_publishable_jhE-8M9gnW-XD_OCSI7pfg_43Qx_K5H",
+        ),
+    )
+
+    req = urllib.request.Request(
+        f"{supabase_url}/auth/v1/user",
+        headers={
+            "Authorization": f"Bearer {payload.access_token}",
+            "apikey": supabase_key,
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            supa_user = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired Google/Supabase OAuth session.",
+        )
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unable to verify OAuth session with Supabase.",
+        )
+
+    raw_email = (supa_user.get("email") or "").strip().lower()
+    if not raw_email:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Google account did not provide a verified email address.",
+        )
+
+    meta = supa_user.get("user_metadata") or {}
+    full_name = (
+        meta.get("full_name")
+        or meta.get("name")
+        or raw_email.split("@")[0]
+    ).strip()[:80]
+
+    user = db.scalar(select(User).where(User.email == raw_email))
+    if not user:
+        user = User(
+            email=raw_email,
+            full_name=full_name,
+            password_hash=hash_password(secrets.token_urlsafe(32)),
+            is_active=True,
+        )
+        db.add(user)
+        db.flush()
+
+        personal_ws = Workspace(
+            name="Personal Workspace",
+            slug=_slugify(f"{user.full_name}-personal"),
+            workspace_type="personal",
+            owner_id=user.id,
+        )
+        business_ws = Workspace(
+            name="Business Workspace",
+            slug=_slugify(f"{user.full_name}-business"),
+            workspace_type="business",
+            owner_id=user.id,
+        )
+        db.add_all([personal_ws, business_ws])
+        db.flush()
+        db.add_all(
+            [
+                Membership(workspace_id=personal_ws.id, user_id=user.id, role="owner"),
+                Membership(workspace_id=business_ws.id, user_id=user.id, role="owner"),
+            ]
+        )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="User account is disabled.",
+        )
+
+    token, expires_at = _issue_session(
+        db, user=user, request=request, response=response
+    )
+    record_audit_log(
+        db,
+        action="auth.login.google",
+        resource_type="session",
+        user_id=user.id,
+        detail="User signed in via Google / Supabase OAuth.",
+    )
+    db.commit()
+    db.refresh(user)
 
     return AuthResponse(
         access_token=token,

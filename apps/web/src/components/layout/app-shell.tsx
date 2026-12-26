@@ -16,7 +16,10 @@ import { useAppState } from "@/components/providers/app-state-provider";
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { authLoading, authUser } = useAppState();
-  const isAuthRoute = pathname === "/login" || pathname === "/register";
+  const isAuthRoute =
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname === "/auth/callback";
   const isPublicMarketingRoute =
     pathname === "/features" ||
     pathname === "/privacy" ||

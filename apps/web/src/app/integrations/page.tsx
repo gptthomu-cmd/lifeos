@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Plug } from "lucide-react";
+import { CheckCircle2, Plug } from "lucide-react";
 import { automationsApi, type ApiIntegrationConnection } from "@/lib/api";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { PageHeader } from "@/components/layout/page-header";
 import { BackendStatusCard } from "@/components/backend-status-card";
+import { GoogleConnectButton } from "@/components/auth/google-connect-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -30,6 +31,29 @@ export default function IntegrationsPage() {
       />
 
       <BackendStatusCard />
+
+      {/* Public Google Account OAuth Connector */}
+      <Card className="border-accent-cyan/30">
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 text-accent-cyan" />
+            <CardTitle>Google Account &amp; OAuth Connector</CardTitle>
+          </div>
+          <Badge tone={authUser ? "teal" : "cyan"}>
+            {authUser ? `Signed in: ${authUser.email}` : "Public OAuth Ready"}
+          </Badge>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 text-xs text-text-secondary">
+          <p className="max-w-2xl">
+            Connect any Google account via Supabase OAuth (PKCE) to sign in, auto-provision Personal &amp; Business workspaces, and link Google services.
+          </p>
+          <GoogleConnectButton
+            label={authUser ? "Switch / Connect Google Account" : "Connect Google Account"}
+            redirectNext="/integrations"
+            className="w-auto"
+          />
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {connectors.length > 0 ? (
