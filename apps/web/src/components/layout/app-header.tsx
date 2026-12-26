@@ -1,13 +1,15 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
-import { Bot, Menu, PanelLeft, Search } from "lucide-react";
+import { Bot, Menu, Moon, PanelLeft, Search, Sun } from "lucide-react";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher";
 import { NotificationMenu } from "@/components/layout/notification-menu";
 import { UserMenu } from "@/components/layout/user-menu";
 import { QuickActionMenu } from "@/components/dashboard/quick-action-menu";
+import { ShortcutsModal } from "@/components/layout/shortcuts-modal";
 
 export function AppHeader() {
   const {
@@ -15,6 +17,27 @@ export function AppHeader() {
     setMobileSidebarOpen,
     setSearchOpen,
   } = useAppState();
+  const [theme, setTheme] = React.useState<"dark" | "light">("dark");
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("thomu_ui_theme");
+      if (saved === "light" || saved === "dark") setTheme(saved);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try {
+      window.localStorage.setItem("thomu_ui_theme", next);
+    } catch {
+      // ignore
+    }
+  };
 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border-subtle/80 bg-bg-secondary/80 px-3 backdrop-blur-xl sm:px-5">
@@ -72,6 +95,18 @@ export function AppHeader() {
         </button>
 
         <QuickActionMenu />
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label="Toggle dark or light theme"
+          title={`Switch to ${theme === "dark" ? "Light" : "Dark"} mode`}
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-bg-card text-text-secondary transition hover:border-accent-cyan/40 hover:text-text-primary"
+        >
+          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </button>
+
+        <ShortcutsModal />
 
         <Link
           href="/ai-assistant"

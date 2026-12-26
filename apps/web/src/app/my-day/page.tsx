@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TaskCard } from "@/components/dashboard/my-day-panel";
+import { FocusTimerWidget } from "@/components/dashboard/focus-timer-widget";
 
 export default function MyDayPage() {
   const { tasks, events, toggleTask, openQuickCreate, activeWorkspace } =
@@ -71,10 +72,12 @@ export default function MyDayPage() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
-          <CardHeader>
-            <CardTitle>Scheduled Blocks ({events.length})</CardTitle>
-          </CardHeader>
+        <div className="space-y-6 lg:col-span-5">
+          <FocusTimerWidget />
+          <Card>
+            <CardHeader>
+              <CardTitle>Scheduled Blocks ({events.length})</CardTitle>
+            </CardHeader>
           <CardContent>
             {events.length === 0 ? (
               <EmptyState
@@ -101,6 +104,7 @@ export default function MyDayPage() {
             )}
           </CardContent>
         </Card>
+        </div>
       </div>
     </div>
   );
