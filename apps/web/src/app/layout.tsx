@@ -10,9 +10,34 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const appUrl = (
+  process.env.NEXT_PUBLIC_APP_URL || "https://lifeos-ebon-delta.vercel.app"
+).replace(/\/$/, "");
+
 export const metadata: Metadata = {
-  title: "THOMU Life OS",
-  description: "YOUR LIFE. YOUR SYSTEM. YOUR FUTURE.",
+  metadataBase: new URL(appUrl),
+  title: {
+    default: "THOMU Life OS — Personal, Financial & Business Operating System",
+    template: "%s | THOMU Life OS",
+  },
+  description:
+    "Unified AI-powered Personal & Business Operating System connecting daily planning, exact-decimal INR finance, NKT Business OS, Second Brain, and interactive 3D universes.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: appUrl,
+    siteName: "THOMU Life OS",
+    title: "THOMU Life OS — One Ecosystem. One Control Center.",
+    description:
+      "Personal Life OS, AI CFO (INR), NKT Business OS, Second Brain, and 3D Spatial Universe.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "THOMU Life OS",
+    description: "YOUR LIFE. YOUR SYSTEM. YOUR FUTURE.",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
