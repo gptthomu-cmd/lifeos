@@ -27,7 +27,7 @@
     "postprocessing": "^6.39.6",
     "react": "19.1.10",
     "react-dom": "19.1.10",
-    "recharts": "2.15.4",
+    "recharts": "3.11.3",
     "resend": "^6.51.2",
     "tailwind-merge": "3.7.3",
     "three": "^0.183.2",
