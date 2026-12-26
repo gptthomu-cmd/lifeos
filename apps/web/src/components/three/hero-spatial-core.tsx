@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Sparkles } from "@react-three/drei";
+import { Environment, Float, Lightformer, Sparkles } from "@react-three/drei";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
 
 type CoreMode = "os" | "ai" | "finance" | "nkt";
@@ -114,22 +114,33 @@ function SpatialRings({
   return (
     <Float speed={animate ? 1.6 * speed : 0} rotationIntensity={0.25} floatIntensity={0.45}>
       <group>
-        {/* Inner glowing icosahedron core */}
+        {/* Inner metallic core */}
         <mesh ref={coreMesh}>
-          <icosahedronGeometry args={[0.92, 1]} />
+          <icosahedronGeometry args={[0.76, 1]} />
           <meshStandardMaterial
             color={primary}
             emissive={primary}
-            emissiveIntensity={0.85}
-            metalness={0.82}
-            roughness={0.18}
+            emissiveIntensity={0.65}
+            metalness={0.92}
+            roughness={0.12}
           />
         </mesh>
 
-        {/* Outer wireframe shield */}
-        <mesh ref={wireMesh} scale={1.25}>
-          <icosahedronGeometry args={[1, 1]} />
-          <meshBasicMaterial color={primary} wireframe transparent opacity={0.32} />
+        {/* Realistic refractive glass shell */}
+        <mesh ref={wireMesh} scale={1.14}>
+          <icosahedronGeometry args={[1, 2]} />
+          <meshPhysicalMaterial
+            color={primary}
+            metalness={0.1}
+            roughness={0.08}
+            transmission={0.78}
+            thickness={0.9}
+            ior={1.45}
+            clearcoat={1}
+            clearcoatRoughness={0.08}
+            transparent
+            opacity={0.75}
+          />
         </mesh>
 
         {/* Primary Orbital Ring */}
@@ -237,10 +248,28 @@ export function HeroSpatialCore({
         camera={{ position: [0, 0, compact ? 5.6 : 5.1], fov: 44 }}
         gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
       >
-        <ambientLight intensity={0.45} />
-        <pointLight position={[5, 5, 5]} intensity={1.8} color={mode.primary} />
-        <pointLight position={[-5, -4, 3]} intensity={1.2} color={mode.secondary} />
-        <pointLight position={[0, 4, -4]} intensity={0.95} color={mode.accent} />
+        <ambientLight intensity={0.35} />
+        <pointLight position={[5, 5, 5]} intensity={2.0} color={mode.primary} />
+        <pointLight position={[-5, -4, 3]} intensity={1.3} color={mode.secondary} />
+        <pointLight position={[0, 4, -4]} intensity={1.0} color={mode.accent} />
+
+        <Environment resolution={256} frames={1}>
+          <Lightformer
+            form="ring"
+            intensity={2.2}
+            color={mode.primary}
+            scale={[6, 6, 1]}
+            position={[0, 4, -4]}
+          />
+          <Lightformer
+            form="rect"
+            intensity={1.4}
+            color={mode.accent}
+            scale={[8, 2, 1]}
+            position={[-5, -2, 3]}
+            target={[0, 0, 0]}
+          />
+        </Environment>
 
         <SpatialRings
           animate={!reducedMotion}

@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Html, Line, OrbitControls } from "@react-three/drei";
+import { Environment, Html, Lightformer, Line, OrbitControls } from "@react-three/drei";
 import type { QualitySpec } from "@/lib/quality-profile";
 
 export interface UniverseNode {
@@ -183,10 +183,28 @@ function UniverseScene({
   return (
     <>
       <color attach="background" args={["#0D0F12"]} />
-      <ambientLight intensity={0.65} />
-      <pointLight position={[6, 8, 6]} intensity={2.0} color="#22D3EE" />
-      <pointLight position={[-6, -4, -6]} intensity={1.2} color="#D6B56D" />
+      <ambientLight intensity={0.45} />
+      <pointLight position={[6, 8, 6]} intensity={2.1} color="#22D3EE" />
+      <pointLight position={[-6, -4, -6]} intensity={1.3} color="#D6B56D" />
       <pointLight position={[0, -6, 4]} intensity={0.9} color="#14B8A6" />
+
+      <Environment resolution={256} frames={1}>
+        <Lightformer
+          form="ring"
+          intensity={1.8}
+          color="#22D3EE"
+          scale={[6, 6, 1]}
+          position={[0, 5, -5]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.1}
+          color="#D6B56D"
+          scale={[7, 2, 1]}
+          position={[-5, -2, 4]}
+          target={[0, 0, 0]}
+        />
+      </Environment>
 
       {/* Central Spatial Core */}
       <group ref={coreRef} position={[0, 0, 0]}>
