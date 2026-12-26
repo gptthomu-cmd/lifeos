@@ -4,8 +4,70 @@ import * as React from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Sparkles } from "@react-three/drei";
+import { Bloom, EffectComposer } from "@react-three/postprocessing";
 
-function SpatialRings({ animate }: { animate: boolean }) {
+type CoreMode = "os" | "ai" | "finance" | "nkt";
+
+const CORE_MODES: {
+  id: CoreMode;
+  label: string;
+  primary: string;
+  secondary: string;
+  accent: string;
+  speed: number;
+  tag: string;
+}[] = [
+  {
+    id: "os",
+    label: "OS Core",
+    primary: "#22D3EE",
+    secondary: "#14B8A6",
+    accent: "#D6B56D",
+    speed: 1,
+    tag: "UNIFIED COMMAND CENTER",
+  },
+  {
+    id: "ai",
+    label: "AI Neural",
+    primary: "#14B8A6",
+    secondary: "#22D3EE",
+    accent: "#38BDF8",
+    speed: 1.35,
+    tag: "OLLAMA · QWEN · 14 AGENTS",
+  },
+  {
+    id: "finance",
+    label: "AI CFO",
+    primary: "#D6B56D",
+    secondary: "#22D3EE",
+    accent: "#22C55E",
+    speed: 0.9,
+    tag: "EXACT DECIMAL INR (₹) LEDGER",
+  },
+  {
+    id: "nkt",
+    label: "NKT Group",
+    primary: "#38BDF8",
+    secondary: "#D6B56D",
+    accent: "#14B8A6",
+    speed: 1.15,
+    tag: "ISOLATED BUSINESS WORKSPACES",
+  },
+];
+
+function SpatialRings({
+  animate,
+  primary,
+  secondary,
+  accent,
+  speed,
+}: {
+  animate: boolean;
+  primary: string;
+  secondary: string;
+  accent: string;
+  speed: number;
+}) {
   const outerRing = React.useRef<THREE.Mesh>(null);
   const midRing = React.useRef<THREE.Mesh>(null);
   const innerRing = React.useRef<THREE.Mesh>(null);
@@ -14,93 +76,93 @@ function SpatialRings({ animate }: { animate: boolean }) {
 
   useFrame((state, delta) => {
     if (!animate) return;
-    const t = state.clock.elapsedTime;
+    const t = state.clock.elapsedTime * speed;
+    const dt = delta * speed;
     if (outerRing.current) {
-      outerRing.current.rotation.z += delta * 0.22;
+      outerRing.current.rotation.z += dt * 0.22;
       outerRing.current.rotation.x = Math.sin(t * 0.35) * 0.25 + 0.9;
     }
     if (midRing.current) {
-      midRing.current.rotation.z -= delta * 0.32;
+      midRing.current.rotation.z -= dt * 0.32;
       midRing.current.rotation.y = Math.cos(t * 0.4) * 0.35 + 0.6;
     }
     if (innerRing.current) {
-      innerRing.current.rotation.x += delta * 0.45;
-      innerRing.current.rotation.y += delta * 0.25;
+      innerRing.current.rotation.x += dt * 0.45;
+      innerRing.current.rotation.y += dt * 0.25;
     }
     if (coreMesh.current) {
-      coreMesh.current.rotation.y += delta * 0.35;
+      coreMesh.current.rotation.y += dt * 0.35;
       coreMesh.current.rotation.x = Math.sin(t * 0.5) * 0.2;
     }
     if (wireMesh.current) {
-      wireMesh.current.rotation.y -= delta * 0.2;
-      wireMesh.current.rotation.z += delta * 0.15;
+      wireMesh.current.rotation.y -= dt * 0.2;
+      wireMesh.current.rotation.z += dt * 0.15;
     }
-    // Subtle pointer parallax
     state.camera.position.x = THREE.MathUtils.lerp(
       state.camera.position.x,
-      state.pointer.x * 0.85,
-      0.04
+      state.pointer.x * 0.9,
+      0.045
     );
     state.camera.position.y = THREE.MathUtils.lerp(
       state.camera.position.y,
-      state.pointer.y * 0.55,
-      0.04
+      state.pointer.y * 0.6,
+      0.045
     );
     state.camera.lookAt(0, 0, 0);
   });
 
   return (
-    <Float speed={animate ? 1.6 : 0} rotationIntensity={0.25} floatIntensity={0.45}>
+    <Float speed={animate ? 1.6 * speed : 0} rotationIntensity={0.25} floatIntensity={0.45}>
       <group>
         {/* Inner glowing icosahedron core */}
         <mesh ref={coreMesh}>
           <icosahedronGeometry args={[0.92, 1]} />
           <meshStandardMaterial
-            color="#0EA5E9"
-            emissive="#22D3EE"
-            emissiveIntensity={0.55}
-            metalness={0.85}
+            color={primary}
+            emissive={primary}
+            emissiveIntensity={0.85}
+            metalness={0.82}
             roughness={0.18}
           />
         </mesh>
 
         {/* Outer wireframe shield */}
-        <mesh ref={wireMesh} scale={1.24}>
+        <mesh ref={wireMesh} scale={1.25}>
           <icosahedronGeometry args={[1, 1]} />
-          <meshBasicMaterial color="#22D3EE" wireframe transparent opacity={0.28} />
+          <meshBasicMaterial color={primary} wireframe transparent opacity={0.32} />
         </mesh>
 
-        {/* Primary Cyan Orbital Ring */}
+        {/* Primary Orbital Ring */}
         <mesh ref={outerRing} rotation={[0.9, 0.2, 0]}>
-          <torusGeometry args={[2.05, 0.022, 16, 96]} />
+          <torusGeometry args={[2.06, 0.022, 16, 96]} />
           <meshStandardMaterial
-            color="#22D3EE"
-            emissive="#22D3EE"
-            emissiveIntensity={0.8}
+            color={primary}
+            emissive={primary}
+            emissiveIntensity={1.1}
             metalness={0.7}
             roughness={0.2}
           />
         </mesh>
 
-        {/* Secondary Teal Orbital Ring */}
+        {/* Secondary Orbital Ring */}
         <mesh ref={midRing} rotation={[0.4, 0.8, 0.3]}>
           <torusGeometry args={[1.68, 0.018, 16, 84]} />
           <meshStandardMaterial
-            color="#14B8A6"
-            emissive="#14B8A6"
-            emissiveIntensity={0.7}
+            color={secondary}
+            emissive={secondary}
+            emissiveIntensity={0.95}
             metalness={0.7}
             roughness={0.25}
           />
         </mesh>
 
-        {/* Accent Gold Ring */}
+        {/* Accent Ring */}
         <mesh ref={innerRing} rotation={[1.2, 0.5, 0.9]}>
-          <torusGeometry args={[1.38, 0.014, 16, 72]} />
+          <torusGeometry args={[1.38, 0.015, 16, 72]} />
           <meshStandardMaterial
-            color="#D6B56D"
-            emissive="#D6B56D"
-            emissiveIntensity={0.65}
+            color={accent}
+            emissive={accent}
+            emissiveIntensity={0.9}
             metalness={0.85}
             roughness={0.2}
           />
@@ -108,16 +170,16 @@ function SpatialRings({ animate }: { animate: boolean }) {
 
         {/* Orbital satellite nodes */}
         {[
-          { pos: [2.05, 0, 0] as [number, number, number], color: "#22D3EE" },
-          { pos: [-1.45, 0.85, 0.4] as [number, number, number], color: "#14B8A6" },
-          { pos: [0.6, -1.25, 0.8] as [number, number, number], color: "#D6B56D" },
+          { pos: [2.06, 0, 0] as [number, number, number], color: primary },
+          { pos: [-1.45, 0.85, 0.4] as [number, number, number], color: secondary },
+          { pos: [0.6, -1.25, 0.8] as [number, number, number], color: accent },
         ].map((sat, idx) => (
           <mesh key={idx} position={sat.pos}>
-            <sphereGeometry args={[0.085, 16, 16]} />
+            <sphereGeometry args={[0.088, 16, 16]} />
             <meshStandardMaterial
               color={sat.color}
               emissive={sat.color}
-              emissiveIntensity={1.2}
+              emissiveIntensity={1.5}
             />
           </mesh>
         ))}
@@ -135,6 +197,9 @@ export function HeroSpatialCore({
 }) {
   const [reducedMotion, setReducedMotion] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
+  const [activeMode, setActiveMode] = React.useState<CoreMode>("os");
+
+  const mode = CORE_MODES.find((m) => m.id === activeMode) ?? CORE_MODES[0];
 
   React.useEffect(() => {
     setMounted(true);
@@ -163,7 +228,7 @@ export function HeroSpatialCore({
     >
       {/* Subtle radial glow behind 3D canvas */}
       <div
-        aria-hidden
+        aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(34,211,238,0.14),transparent_65%)]"
       />
 
@@ -173,33 +238,65 @@ export function HeroSpatialCore({
         gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
       >
         <ambientLight intensity={0.45} />
-        <pointLight position={[5, 5, 5]} intensity={1.8} color="#22D3EE" />
-        <pointLight position={[-5, -4, 3]} intensity={1.2} color="#14B8A6" />
-        <pointLight position={[0, 4, -4]} intensity={0.9} color="#D6B56D" />
+        <pointLight position={[5, 5, 5]} intensity={1.8} color={mode.primary} />
+        <pointLight position={[-5, -4, 3]} intensity={1.2} color={mode.secondary} />
+        <pointLight position={[0, 4, -4]} intensity={0.95} color={mode.accent} />
 
-        <SpatialRings animate={!reducedMotion} />
+        <SpatialRings
+          animate={!reducedMotion}
+          primary={mode.primary}
+          secondary={mode.secondary}
+          accent={mode.accent}
+          speed={mode.speed}
+        />
 
         {!reducedMotion && (
           <Sparkles
             count={compact ? 28 : 55}
             scale={5.5}
             size={1.6}
-            speed={0.35}
+            speed={0.35 * mode.speed}
             opacity={0.55}
-            color="#22D3EE"
+            color={mode.primary}
           />
+        )}
+
+        {!compact && !reducedMotion && (
+          <EffectComposer>
+            <Bloom
+              mipmapBlur
+              luminanceThreshold={0.78}
+              luminanceSmoothing={0.25}
+              intensity={0.45}
+            />
+          </EffectComposer>
         )}
       </Canvas>
 
-      {/* HUD overlay labels */}
+      {/* Interactive 3D HUD */}
       {!compact && (
-        <div className="pointer-events-none absolute inset-x-4 bottom-3 flex items-center justify-between text-[11px] text-text-secondary">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-bg-primary/80 px-2.5 py-1 backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent-cyan" />
-            Interactive WebGL Core
-          </span>
-          <span className="rounded-full border border-border-subtle bg-bg-primary/80 px-2.5 py-1 font-mono text-[10px] text-accent-gold backdrop-blur-md">
-            PERSONAL · FINANCE · NKT · AI
+        <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1 rounded-full border border-border-subtle bg-bg-primary/85 p-1 backdrop-blur-md">
+            {CORE_MODES.map((item) => {
+              const selected = item.id === activeMode;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveMode(item.id)}
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-medium transition ${
+                    selected
+                      ? "bg-accent-cyan text-bg-primary"
+                      : "text-text-secondary hover:text-text-primary"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+          <span className="pointer-events-none hidden rounded-full border border-border-subtle bg-bg-primary/85 px-2.5 py-1 font-mono text-[10px] text-accent-gold backdrop-blur-md sm:inline-block">
+            {mode.tag}
           </span>
         </div>
       )}
