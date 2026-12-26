@@ -3,7 +3,7 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, Bot, Brain, Briefcase, Clock, Cpu, Layers, Sliders, Wallet } from "lucide-react";
+import { ArrowRight, Bot, Brain, Briefcase, Clock, Cpu, Layers, Orbit, Sliders, Sparkles, Wallet } from "lucide-react";
 import {
   aiApi,
   financeApi,
@@ -44,6 +44,18 @@ const DigitalUniverseCanvas = dynamic(
   }
 );
 
+const PhysicsUniverseCanvas = dynamic(
+  () => import("@/components/three/physics-universe-canvas"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[440px] w-full items-center justify-center rounded-2xl border border-border-subtle bg-bg-secondary text-xs text-text-secondary">
+        Loading Rapier 3D Physics Engine...
+      </div>
+    ),
+  }
+);
+
 class WebGLErrorBoundary extends React.Component<
   { fallback: React.ReactNode; children: React.ReactNode },
   { hasError: boolean }
@@ -71,6 +83,7 @@ function orbitPosition(index: number, total: number, radius = 3.2): [number, num
 export default function UniversePage() {
   const { authUser, activeWorkspaceId, authorizedWorkspaces } = useAppState();
   const [mode, setMode] = React.useState<UniverseMode>("ecosystem");
+  const [physicsEnabled, setPhysicsEnabled] = React.useState(false);
   const [preferredQuality, setPreferredQuality] = React.useState<QualityMode>("auto");
   const [quality, setQuality] = React.useState<QualitySpec>(QUALITY_SPECS.balanced);
   const [analytics, setAnalytics] = React.useState<ApiAnalyticsSummary | null>(null);
@@ -466,6 +479,23 @@ export default function UniversePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Button
+            size="sm"
+            variant={physicsEnabled ? "primary" : "outline"}
+            onClick={() => setPhysicsEnabled((v) => !v)}
+          >
+            {physicsEnabled ? (
+              <>
+                <Sparkles className="h-3.5 w-3.5" />
+                Physics 3D (Rapier)
+              </>
+            ) : (
+              <>
+                <Orbit className="h-3.5 w-3.5" />
+                Orbital 3D
+              </>
+            )}
+          </Button>
           <Badge tone="cyan">
             <Cpu className="h-3 w-3" />
             Profile: {quality.label}
@@ -495,12 +525,21 @@ export default function UniversePage() {
         staticFallback
       ) : (
         <WebGLErrorBoundary fallback={staticFallback}>
-          <DigitalUniverseCanvas
-            nodes={nodes}
-            quality={quality}
-            selectedId={selectedNode?.id ?? null}
-            onSelectNode={setSelectedNode}
-          />
+          {physicsEnabled ? (
+            <PhysicsUniverseCanvas
+              nodes={nodes}
+              quality={quality}
+              selectedId={selectedNode?.id ?? null}
+              onSelectNode={setSelectedNode}
+            />
+          ) : (
+            <DigitalUniverseCanvas
+              nodes={nodes}
+              quality={quality}
+              selectedId={selectedNode?.id ?? null}
+              onSelectNode={setSelectedNode}
+            />
+          )}
         </WebGLErrorBoundary>
       )}
 

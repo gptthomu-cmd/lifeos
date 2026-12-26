@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Sparkles, Trash2 } from "lucide-react";
+import { AudioWaveform, Box, Clapperboard, Film, Sparkles, Trash2, Video } from "lucide-react";
+import { Spotlight } from "@/components/motion-primitives/spotlight";
 import { intelligenceApi, type ApiCreatorContent } from "@/lib/api";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { PageHeader } from "@/components/layout/page-header";
@@ -74,6 +75,89 @@ export default function ContentStudioPage() {
           description="Editorial drafts and publishing calendars are stored strictly inside your workspace."
         />
       ) : (
+        <div className="space-y-6">
+          {/* Motion & Media Studio Pipeline (Local/Ubuntu Engines) */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Clapperboard className="h-4 w-4 text-accent-cyan" />
+                Motion &amp; Media Studio Pipeline (Local / Ubuntu Engines)
+              </CardTitle>
+              <span className="text-[11px] text-text-muted">
+                Click any engine to pre-fill a production script draft
+              </span>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                {
+                  name: "Manim Community",
+                  role: "Mathematical & vector motion graphics (Python)",
+                  icon: Film,
+                  template: "Manim Scene: Animate THOMU Life OS cash-flow & goal vectors at 60fps.",
+                  type: "script",
+                },
+                {
+                  name: "Blender MCP",
+                  role: "AI-driven 3D scenes & GLB asset export",
+                  icon: Box,
+                  template: "Blender MCP: Generate 3D NKT Charge Hub architectural render & export GLB.",
+                  type: "script",
+                },
+                {
+                  name: "Librosa Audio DSP",
+                  role: "Beat detection & audio-reactive motion keyframes",
+                  icon: AudioWaveform,
+                  template: "Librosa Pipeline: Extract BPM & onset envelopes to drive Three.js shader pulses.",
+                  type: "script",
+                },
+                {
+                  name: "Video-Shotcraft",
+                  role: "Automated shot composition & cut pacing",
+                  icon: Video,
+                  template: "Video-Shotcraft: Structure B-roll cuts, aspect ratios, and hook pacing.",
+                  type: "script",
+                },
+                {
+                  name: "PixelFX",
+                  role: "Post-processing, color LUTs & particle overlays",
+                  icon: Sparkles,
+                  template: "PixelFX Pass: Apply cyan/gold bloom LUT and crisp HUD overlays.",
+                  type: "script",
+                },
+                {
+                  name: "Lemo-OpusCar",
+                  role: "AI motion & scene synthesis workflow",
+                  icon: Clapperboard,
+                  template: "Lemo-OpusCar: Synthesize camera path and hero motion sequence.",
+                  type: "script",
+                },
+              ].map((engine) => {
+                const Icon = engine.icon;
+                return (
+                  <button
+                    key={engine.name}
+                    type="button"
+                    onClick={() => {
+                      setTitle(`${engine.name} Production`);
+                      setContentType(engine.type);
+                      setBody(engine.template);
+                    }}
+                    className="group relative overflow-hidden rounded-xl border border-border-subtle bg-bg-secondary/80 p-3.5 text-left transition hover:border-accent-cyan/40"
+                  >
+                    <Spotlight size={150} />
+                    <div className="relative z-10 flex items-center gap-2">
+                      <Icon className="h-4 w-4 text-accent-cyan" />
+                      <span className="text-xs font-semibold text-text-primary">{engine.name}</span>
+                    </div>
+                    <p className="relative z-10 mt-1 text-[11px] text-text-secondary">
+                      {engine.role}
+                    </p>
+                  </button>
+                );
+              })}
+            </CardContent>
+          </Card>
+
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <Card>
             <CardHeader>
@@ -175,6 +259,7 @@ export default function ContentStudioPage() {
               )}
             </CardContent>
           </Card>
+        </div>
         </div>
       )}
     </div>
