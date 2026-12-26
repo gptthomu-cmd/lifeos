@@ -17,7 +17,7 @@ export function AppHeader() {
   } = useAppState();
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border-subtle bg-bg-secondary/95 px-3 backdrop-blur-sm sm:px-5">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border-subtle/80 bg-bg-secondary/80 px-3 backdrop-blur-xl sm:px-5">
       {/* Left: Mobile Drawer Trigger / Desktop Collapse + Breadcrumbs */}
       <div className="flex min-w-0 items-center gap-2.5">
         <button

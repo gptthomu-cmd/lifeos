@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { NAV_GROUPS } from "@/config/navigation";
 import { useAppState } from "@/components/providers/app-state-provider";
@@ -16,7 +17,7 @@ export function AppSidebar() {
     <aside
       aria-label="Primary sidebar navigation"
       className={cn(
-        "hidden lg:flex lg:flex-col lg:shrink-0 border-r border-border-subtle bg-bg-secondary transition-all duration-200",
+        "hidden lg:flex lg:flex-col lg:shrink-0 border-r border-border-subtle/80 bg-bg-secondary/85 backdrop-blur-xl transition-all duration-200",
         sidebarCollapsed ? "lg:w-[76px]" : "lg:w-64"
       )}
     >
@@ -86,16 +87,24 @@ export function AppSidebar() {
                       }
                       aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors duration-150",
+                        "relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-colors duration-150",
                         sidebarCollapsed && "justify-center px-2",
                         isActive
-                          ? "border border-accent-cyan/35 bg-accent-cyan/10 text-accent-cyan"
-                          : "border border-transparent text-text-secondary hover:bg-bg-card hover:text-text-primary"
+                          ? "text-accent-cyan"
+                          : "text-text-secondary hover:bg-bg-card/80 hover:text-text-primary"
                       )}
                     >
+                      {isActive && (
+                        <motion.span
+                          layoutId="sidebar-active-pill"
+                          transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                          className="absolute inset-0 rounded-xl border border-accent-cyan/35 bg-accent-cyan/10 shadow-[0_0_16px_rgba(34,211,238,0.12)]"
+                        />
+                      )}
                       <Icon
+                        strokeWidth={1.85}
                         className={cn(
-                          "h-4 w-4 shrink-0",
+                          "relative z-10 h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105",
                           isActive
                             ? "text-accent-cyan"
                             : isPlanned
@@ -106,9 +115,9 @@ export function AppSidebar() {
 
                       {!sidebarCollapsed ? (
                         <>
-                          <span className="flex-1 truncate">{item.label}</span>
+                          <span className="relative z-10 flex-1 truncate">{item.label}</span>
                           {isPlanned ? (
-                            <span className="rounded bg-bg-elevated px-1.5 py-0.5 text-[10px] font-normal text-text-muted">
+                            <span className="relative z-10 rounded bg-bg-elevated px-1.5 py-0.5 text-[10px] font-normal text-text-muted">
                               Soon
                             </span>
                           ) : null}
@@ -164,7 +173,7 @@ export function AppSidebar() {
                   ? "Checking..."
                   : "Offline"}
               </p>
-              <p className="truncate text-[10px] text-text-muted">Stage 2 Shell • v0.2.0</p>
+              <p className="truncate text-[10px] text-text-muted">Supabase + FastAPI • v1.1</p>
             </div>
           ) : null}
         </Link>
